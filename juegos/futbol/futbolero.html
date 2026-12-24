@@ -1,0 +1,4395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futboleando — Trivia de Fútbol Argentino</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #e9f5ec;
+      --surface-container-low: #ffffff;
+      --surface-container: #f2fbf4;
+      --surface-container-high: #dcf0e1;
+      --on-surface: #0f2419;
+      --on-surface-variant: #2f523e;
+      --outline: #4f8262;
+      --outline-variant: #b7d9c2;
+      --primary: #15803d;
+      --on-primary: #ffffff;
+      --primary-soft: #e6f7ec;
+      --secondary: #1d6fd8;
+      --secondary-soft: #e3f0ff;
+      --tertiary: #0e7490;
+      --tertiary-container: #cffafe;
+      --warning: #b45309;
+      --warning-container: #fef3c7;
+      --error: #c53030;
+      --error-container: #fee2e2;
+      --positive: #15803d;
+      --positive-container: #dcfce7;
+      --focus: #15803d;
+      --pitch-dark: #166534;
+      --pitch-light: #1f7a42;
+      --pitch-line: rgba(255, 255, 255, 0.85);
+      --player-1: #1d6fd8; --player-1-soft: #e3f0ff;
+      --player-2: #c53030; --player-2-soft: #fee2e2;
+      --player-3: #d97706; --player-3-soft: #fef3c7;
+      --player-4: #0e7490; --player-4-soft: #cffafe;
+      --player-5: #6d28d9; --player-5-soft: #ede9fe;
+      --skin-1: #fbd3b6; --skin-2: #e5aa84; --skin-3: #f5c3a6;
+      --hair-dark: #1f2421; --hair-brown: #683e2b; --hair-amber: #c9641e; --hair-plum: #592e6b;
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --display-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.9rem);
+      --headline-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.25rem);
+      --subhead-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem);
+      --body-size: clamp(0.84rem, 0.8rem + 0.12vw, 0.92rem);
+      --label-size: 0.7rem;
+      --rounded: 0.85rem;
+      --rounded-lg: 1.35rem;
+      --rounded-full: 9999px;
+      --space-xs: 0.22rem;
+      --space-sm: 0.4rem;
+      --space-md: 0.68rem;
+      --space-lg: 0.95rem;
+      --shadow-main: 0 4px 16px rgb(21 128 61 / 0.15);
+      --shadow-deep: 0 8px 24px rgb(21 128 61 / 0.24);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-micro: 120ms;
+      --dur-short: 200ms;
+      --dur-long: 360ms;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      background: radial-gradient(circle at top, #f0fbf3 0%, var(--background) 65%);
+      color: var(--on-surface); font-family: var(--font-body); font-size: var(--body-size);
+      line-height: 1.4; -webkit-font-smoothing: antialiased; overflow-x: clip;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .app-shell {
+      min-height: 100dvh; display: flex; flex-direction: column;
+      max-width: 1440px; margin: 0 auto; padding: var(--space-sm) var(--space-md); gap: var(--space-sm);
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm);
+      background: var(--surface-container-low); border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md); box-shadow: var(--shadow-main); border-bottom: 3px solid var(--primary);
+    }
+    .brand-group { display: flex; align-items: center; gap: var(--space-sm); }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: var(--rounded-full);
+      background: var(--primary-soft); display: grid; place-items: center; box-shadow: var(--shadow-main);
+    }
+    .brand-title { margin: 0; font-weight: 900; font-size: var(--display-size); letter-spacing: -0.03em; line-height: 1.05; }
+    .brand-title em { font-style: normal; color: var(--primary); }
+    .brand-sub { margin: 2px 0 0; font-size: var(--label-size); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--on-surface-variant); }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+      min-height: 36px; padding: var(--space-xs) var(--space-md); border: none; border-radius: var(--rounded-full);
+      font-weight: 700; font-size: var(--body-size); cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out); white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { transform: scale(1.02); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-main); }
+    .btn-soft { background: var(--surface-container-high); color: var(--on-surface); }
+    .btn-danger-soft { background: var(--error-container); color: var(--error); }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full); font-size: var(--label-size); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .pill-green { background: var(--positive-container); color: var(--positive); }
+    .pill-blue { background: var(--secondary-soft); color: var(--secondary); }
+    .pill-sky { background: var(--tertiary-container); color: var(--tertiary); }
+    .pill-warning { background: var(--warning-container); color: var(--warning); }
+    .pill-red { background: var(--error-container); color: var(--error); }
+    .card { background: var(--surface-container-low); border-radius: var(--rounded-lg); box-shadow: var(--shadow-main); padding: var(--space-md); min-width: 0; }
+    .label-kicker { display: block; font-size: var(--label-size); font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--on-surface-variant); margin-bottom: 2px; }
+    .section-title { margin: 0 0 var(--space-xs); font-weight: 800; font-size: var(--headline-size); letter-spacing: -0.02em; }
+    .screen { display: none; flex-direction: column; gap: var(--space-sm); flex: 1; }
+    .screen.active { display: flex; animation: screenIn var(--dur-long) var(--ease-out); }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .setup-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--space-md); flex: 1; }
+    .config-row { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-sm); align-items: flex-end; }
+    .segmented-group { display: flex; flex-wrap: wrap; gap: 4px; background: var(--surface-container-high); padding: 3px; border-radius: var(--rounded-full); }
+    .seg-btn { min-height: 30px; padding: 2px var(--space-sm); border: none; border-radius: var(--rounded-full); background: transparent; color: var(--on-surface-variant); font-weight: 700; cursor: pointer; }
+    .seg-btn.active { background: var(--primary); color: var(--on-primary); }
+    .players-setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: var(--space-sm); }
+    .player-setup-card { background: var(--surface-container); border-radius: var(--rounded); padding: var(--space-sm); border: 1px solid var(--outline-variant); display: flex; flex-direction: column; gap: var(--space-xs); }
+    .text-input { width: 100%; min-height: 34px; padding: 4px var(--space-sm); border-radius: var(--rounded-full); border: 1.5px solid var(--outline); background: #fff; font-weight: 600; }
+    .avatar-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+    .avatar-opt { min-height: 36px; padding: 2px; border-radius: 0.55rem; border: 1.5px solid transparent; background: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+    .avatar-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .avatar-opt-name { font-size: 0.62rem; font-weight: 700; color: var(--on-surface-variant); }
+    .rules-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+    .rule-item { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--rounded); background: var(--surface-container); }
+    .rule-icon-wrap { width: 28px; height: 28px; border-radius: var(--rounded-full); display: grid; place-items: center; font-weight: 800; font-size: 0.7rem; flex-shrink: 0; }
+    .game-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr); gap: var(--space-md); flex: 1; }
+    .turn-hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); background: var(--surface-container-low); border-radius: var(--rounded-lg); padding: var(--space-xs) var(--space-md); box-shadow: var(--shadow-main); }
+    .active-player-info { display: flex; align-items: center; gap: var(--space-sm); }
+    .hud-avatar-frame { width: 44px; height: 44px; border-radius: var(--rounded-full); display: grid; place-items: center; }
+    .hud-player-name { margin: 0; font-size: var(--headline-size); font-weight: 800; }
+    .streak-dots { display: inline-flex; gap: 3px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--outline-variant); }
+    .dot.hit { background: var(--positive); }
+    .dot.miss { background: var(--error); }
+    .timer-box { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 145px; }
+    .timer-readout { font-size: 1.35rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .timer-readout.urgent { color: var(--error); }
+    .timer-track { width: 145px; height: 7px; border-radius: 999px; background: var(--surface-container-high); overflow: hidden; }
+    .timer-fill { height: 100%; width: 100%; background: var(--primary); transition: width 350ms linear; }
+    .timer-fill.urgent { background: var(--error); }
+    .question-panel { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-sm); background: var(--surface-container-low); border-radius: var(--rounded-lg); padding: var(--space-md); box-shadow: var(--shadow-main); }
+    .q-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs); }
+    .q-text { margin: var(--space-xs) 0 0; font-size: var(--subhead-size); font-weight: 700; line-height: 1.34; }
+    .options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+    .opt-btn { width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 1.5px solid var(--outline-variant); border-radius: var(--rounded); background: var(--surface-container); color: var(--on-surface); text-align: left; display: flex; align-items: center; gap: var(--space-xs); cursor: pointer; font-weight: 600; transition: transform var(--dur-micro) var(--ease-bounce), border-color var(--dur-short) var(--ease-out); }
+    .opt-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--primary); }
+    .opt-letter { width: 24px; height: 24px; border-radius: 999px; background: #fff; color: var(--primary); font-weight: 800; font-size: var(--label-size); display: grid; place-items: center; flex-shrink: 0; }
+    .opt-btn.is-correct { background: var(--positive-container); border-color: var(--positive); }
+    .opt-btn.is-correct .opt-letter { background: var(--positive); color: #fff; }
+    .opt-btn.is-wrong { background: var(--error-container); border-color: var(--error); }
+    .opt-btn.is-wrong .opt-letter { background: var(--error); color: #fff; }
+    .opt-btn.is-dimmed { opacity: 0.62; }
+    .feedback-banner { border-radius: var(--rounded); padding: var(--space-sm) var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); }
+    .fb-correct { background: var(--positive-container); }
+    .fb-wrong { background: var(--error-container); }
+    .feedback-title { margin: 0; font-weight: 800; }
+    .feedback-exp { margin: 0; }
+    .feedback-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xs); }
+    .board-panel { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .tracks-stack { display: flex; flex-direction: column; gap: var(--space-xs); flex: 1; justify-content: space-between; }
+    .pitch-track-card {
+      position: relative; border-radius: var(--rounded); padding: var(--space-xs) var(--space-sm);
+      background: repeating-linear-gradient(90deg, var(--pitch-dark) 0px, var(--pitch-dark) 36px, var(--pitch-light) 36px, var(--pitch-light) 72px);
+      border: 2px solid var(--pitch-line); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25), var(--shadow-main); color: #fff;
+    }
+    .pitch-track-card.is-active { outline: 3px solid #facc15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), var(--shadow-deep); }
+    .track-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-bottom: 4px; }
+    .track-player-badge { display: inline-flex; align-items: center; gap: var(--space-xs); font-weight: 800; }
+    .player-color-dot { width: 11px; height: 11px; border-radius: 999px; border: 1.5px solid #fff; }
+    .pitch-lane { position: relative; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 0.55rem; border: 1.5px solid var(--pitch-line); background: rgba(9, 46, 24, 0.32); }
+    .pitch-cell { position: relative; min-height: 28px; border-radius: 0.35rem; border: 1px dashed rgba(255, 255, 255, 0.28); display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+    .pitch-cell.passed { background: rgba(255, 255, 255, 0.14); }
+    .pitch-cell.goal-cell { background: rgba(250, 204, 21, 0.28); border: 2px solid #facc15; }
+    .pitch-cell.ball-cell { background: rgba(255, 255, 255, 0.92); color: var(--on-surface); border: 2px solid #fff; transform: scale(1.06); z-index: 2; }
+    .cell-num { font-size: 0.58rem; font-weight: 800; color: rgba(255,255,255,0.85); line-height: 1; }
+    .pitch-cell.ball-cell .cell-num { color: var(--on-surface); }
+    .tracks-stack[data-players="4"] .pitch-cell { min-height: 22px; }
+    .tracks-stack[data-players="5"] .pitch-cell { min-height: 19px; }
+    .ball-roll { display: grid; place-items: center; animation: ballPop var(--dur-long) var(--ease-bounce); }
+    @keyframes ballPop { 0% { transform: scale(0.7) rotate(-45deg); } 65% { transform: scale(1.15) rotate(15deg); } 100% { transform: scale(1) rotate(0deg); } }
+    .victory-stage { background: var(--surface-container-low); border-radius: var(--rounded-lg); padding: var(--space-lg); box-shadow: var(--shadow-deep); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--space-lg); align-items: center; }
+    .grad-showcase { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--primary-soft); border-radius: var(--rounded-lg); padding: var(--space-lg); }
+    .standings-list { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .standing-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); background: var(--surface-container); border-radius: var(--rounded); padding: var(--space-xs) var(--space-sm); }
+    .standing-row.winner { background: var(--positive-container); }
+    .site-footer { margin-top: auto; background: var(--surface-container-low); border-radius: var(--rounded-lg); padding: var(--space-xs) var(--space-md); box-shadow: var(--shadow-main); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs); font-size: var(--label-size); font-weight: 700; color: var(--on-surface-variant); }
+    @media (max-width: 1080px) { .setup-grid, .game-layout, .victory-stage { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .options-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-icon" id="header-ball-wrap" aria-hidden="true"></div>
+        <div>
+          <h1 class="brand-title">Futbol<em>eando</em></h1>
+          <p class="brand-sub" id="header-subtitle">Trivia de Fútbol Argentino · 200 preguntas · Camino al arco</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-soft" id="btn-sound" onclick="toggleSound()" aria-pressed="true">
+          <span id="sound-icon-wrap"></span><span id="sound-label">Sonido: Sí</span>
+        </button>
+        <button type="button" class="btn btn-soft" id="btn-fullscreen" onclick="toggleFullscreen()">
+          <span id="fs-icon-wrap"></span><span id="fs-label">Pantalla completa</span>
+        </button>
+        <button type="button" class="btn btn-danger-soft" id="btn-reset-game" onclick="handleResetClick(this)" style="display:none;">
+          Reiniciar partido
+        </button>
+      </div>
+    </header>
+
+    <section id="screen-setup" class="screen active" aria-label="Configuración del partido">
+      <div class="setup-grid">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="label-kicker">Vestuario y alineación</span>
+            <h2 class="section-title">Configurá jugadores, dificultad y arco</h2>
+            <div class="config-row">
+              <div>
+                <span class="label-kicker">Jugadores (1 a 5)</span>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn" data-pcount="1" onclick="setPlayerCount(1)">1</button>
+                  <button type="button" class="seg-btn active" data-pcount="2" onclick="setPlayerCount(2)">2</button>
+                  <button type="button" class="seg-btn" data-pcount="3" onclick="setPlayerCount(3)">3</button>
+                  <button type="button" class="seg-btn" data-pcount="4" onclick="setPlayerCount(4)">4</button>
+                  <button type="button" class="seg-btn" data-pcount="5" onclick="setPlayerCount(5)">5</button>
+                </div>
+              </div>
+              <div>
+                <span class="label-kicker">Tiempo por jugada</span>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn" data-timer="45" onclick="setTimerDuration(45)">45s</button>
+                  <button type="button" class="seg-btn active" data-timer="60" onclick="setTimerDuration(60)">60s</button>
+                  <button type="button" class="seg-btn" data-timer="90" onclick="setTimerDuration(90)">90s</button>
+                </div>
+              </div>
+              <div>
+                <span class="label-kicker">Dificultad</span>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn active" data-diff="all" onclick="setDifficultyFilter('all')">Todas</button>
+                  <button type="button" class="seg-btn" data-diff="Básica" onclick="setDifficultyFilter('Básica')">Básica</button>
+                  <button type="button" class="seg-btn" data-diff="Intermedia" onclick="setDifficultyFilter('Intermedia')">Intermedia</button>
+                  <button type="button" class="seg-btn" data-diff="Avanzada" onclick="setDifficultyFilter('Avanzada')">Avanzada</button>
+                </div>
+              </div>
+              <div>
+                <span class="label-kicker">Tipo</span>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn active" data-kind="all" onclick="setKindFilter('all')">Mix</button>
+                  <button type="button" class="seg-btn" data-kind="Directa" onclick="setKindFilter('Directa')">Directas</button>
+                  <button type="button" class="seg-btn" data-kind="Adivinanza" onclick="setKindFilter('Adivinanza')">Adivinanzas</button>
+                </div>
+              </div>
+              <div>
+                <span class="label-kicker">Distancia al arco</span>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn" data-goal="10" onclick="setGoalCells(10)">10</button>
+                  <button type="button" class="seg-btn" data-goal="20" onclick="setGoalCells(20)">20</button>
+                  <button type="button" class="seg-btn active" data-goal="30" onclick="setGoalCells(30)">30</button>
+                </div>
+              </div>
+            </div>
+            <div id="players-setup-list" class="players-setup-grid"></div>
+          </div>
+          <div style="margin-top:var(--space-md);display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;">
+            <button type="button" class="btn btn-primary" onclick="startNewGame()">¡Pitazo inicial! Jugar Futboleando</button>
+            <span id="setup-msg" class="pill-badge pill-green">200 preguntas chequeadas · 6 opciones</span>
+          </div>
+        </div>
+        <aside class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="label-kicker">Reglamento del partido</span>
+            <h2 class="section-title">¿Cómo se juega?</h2>
+            <ul class="rules-list">
+              <li class="rule-item"><span class="rule-icon-wrap pill-green">+1</span><div><strong>Gol / Acierto:</strong> La pelota avanza <strong>1 casillero</strong> hacia el arco rival.</div></li>
+              <li class="rule-item"><span class="rule-icon-wrap pill-red">-1</span><div><strong>Fallo o tiempo:</strong> La pelota retrocede <strong>1 casillero</strong> (mínimo 0).</div></li>
+              <li class="rule-item"><span class="rule-icon-wrap pill-sky">3x</span><div><strong>Racha de 3 aciertos:</strong> ¡Repetís turno al instante!</div></li>
+              <li class="rule-item"><span class="rule-icon-wrap pill-warning">!3</span><div><strong>3 fallos seguidos:</strong> Perdés el próximo turno.</div></li>
+              <li class="rule-item"><span class="rule-icon-wrap pill-blue">6</span><div><strong>6 opciones (A–F):</strong> Una sola correcta, mezcladas en cada jugada.</div></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="screen-game" class="screen" aria-label="Partido en curso">
+      <div class="turn-hud">
+        <div class="active-player-info">
+          <div class="hud-avatar-frame" id="hud-avatar"></div>
+          <div>
+            <span class="label-kicker" id="hud-turn-label">Turno actual</span>
+            <h2 class="hud-player-name" id="hud-player-name">Jugador 1</h2>
+            <div id="hud-streaks" style="display:flex;gap:var(--space-xs);margin-top:2px;"></div>
+          </div>
+        </div>
+        <div class="timer-box">
+          <span class="label-kicker" style="margin:0;">Cronómetro</span>
+          <div class="timer-readout" id="timer-readout">01:00</div>
+          <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        </div>
+      </div>
+      <div id="turn-notice-slot"></div>
+      <div class="game-layout">
+        <div class="question-panel">
+          <div>
+            <div class="q-header">
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <span class="pill-badge pill-green" id="q-topic-badge">Clubes</span>
+                <span class="pill-badge pill-blue" id="q-kind-badge">Directa</span>
+                <span class="pill-badge pill-sky" id="q-diff-badge">Básica</span>
+              </div>
+              <span class="pill-badge pill-warning" id="q-counter-badge">Jugada 1</span>
+            </div>
+            <h3 class="q-text" id="q-text">Cargando…</h3>
+          </div>
+          <div class="options-grid" id="options-grid" role="group" aria-label="Opciones"></div>
+          <div id="feedback-slot"></div>
+        </div>
+        <div class="card board-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            <div>
+              <span class="label-kicker">Cancha · Camino al arco</span>
+              <h3 class="section-title" id="board-goal-title" style="margin:0;">Ataque de 30 casilleros</h3>
+            </div>
+            <span class="pill-badge pill-green" id="deck-remaining-badge">Mazo: 200</span>
+          </div>
+          <div class="tracks-stack" id="tracks-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-victory" class="screen" aria-label="Gol de la victoria">
+      <div class="victory-stage">
+        <div class="grad-showcase">
+          <div id="victory-avatar-stage"></div>
+          <span class="pill-badge pill-green" style="margin-top:var(--space-sm);">¡Campeón de Futboleando!</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-sm);">
+          <span class="label-kicker" id="victory-kicker">¡Gol decisivo!</span>
+          <h2 class="brand-title" id="victory-headline">¡Campeón!</h2>
+          <p id="victory-summary" style="margin:0;color:var(--on-surface-variant);"></p>
+          <span class="label-kicker">Tabla final</span>
+          <div class="standings-list" id="standings-list"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-xs);">
+            <button type="button" class="btn btn-primary" onclick="startNewGame()">Revancha</button>
+            <button type="button" class="btn btn-soft" onclick="returnToSetup()">Volver al vestuario</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Futboleando · Trivia de Fútbol Argentino (200 preguntas)</span>
+      <span>Camino al arco · 6 opciones por jugada</span>
+    </footer>
+  </div>
+
+  <script>
+    const RAW_QUESTIONS = [
+  {
+    "id": 1,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Básica",
+    "q": "¿Qué club ganó el primer campeonato profesional de Primera División en Argentina (1931)?",
+    "opts": [
+      "Racing Club",
+      "Boca Juniors",
+      "River Plate",
+      "Independiente",
+      "San Lorenzo",
+      "Huracán"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors ganó el primer torneo profesional de 1931."
+  },
+  {
+    "id": 2,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Nací en Lanús (criado en Villa Fiorito), jugué en Argentinos, Boca, Barcelona y Napoli, y levanté la Copa del Mundo en 1986. ¿Quién soy?",
+    "opts": [
+      "Mario Kempes",
+      "Diego Maradona",
+      "Lionel Messi",
+      "Claudio Caniggia",
+      "Fernando Redondo",
+      "Juan Riquelme"
+    ],
+    "ans": 1,
+    "exp": "Diego Armando Maradona nació en Lanús (se crio en Villa Fiorito) y debutó en Argentinos Juniors."
+  },
+  {
+    "id": 3,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿Cuántos títulos de Copa Libertadores acumula Independiente?",
+    "opts": [
+      "5",
+      "6",
+      "7",
+      "8",
+      "4",
+      "9"
+    ],
+    "ans": 2,
+    "exp": "Independiente es el máximo ganador histórico con 7 Copas Libertadores."
+  },
+  {
+    "id": 4,
+    "kind": "Adivinanza",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "Duelo clásico del Sur del conurbano bonaerense que enfrenta a Lanús y Banfield. ¿Cómo se llama?",
+    "opts": [
+      "Clásico de Avellaneda",
+      "Clásico del Sur",
+      "Clásico de Barracas",
+      "Clásico del Oeste",
+      "Clásico Platense",
+      "Clásico Rosarino"
+    ],
+    "ans": 1,
+    "exp": "El cruce entre Lanús y Banfield es el Clásico del Sur."
+  },
+  {
+    "id": 5,
+    "kind": "Directa",
+    "topic": "Técnicos",
+    "diff": "Básica",
+    "q": "¿Qué técnico dirigió a Argentina en el Mundial de 1978?",
+    "opts": [
+      "Carlos Bilardo",
+      "César Luis Menotti",
+      "Alfio Basile",
+      "Alejandro Sabella",
+      "Marcelo Bielsa",
+      "Lionel Scaloni"
+    ],
+    "ans": 1,
+    "exp": "César Luis Menotti condujo a la Selección campeona en 1978."
+  },
+  {
+    "id": 6,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo histórico de Rosario Central?",
+    "opts": [
+      "Leprosos",
+      "Canallas",
+      "Tatengues",
+      "Sabaleros",
+      "Piratas",
+      "Cuervos"
+    ],
+    "ans": 1,
+    "exp": "A Rosario Central se lo conoce históricamente como Canallas."
+  },
+  {
+    "id": 7,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Gané cuatro Copas Libertadores como DT (tres con Boca y una con Vélez). ¿Quién soy?",
+    "opts": [
+      "Ramón Díaz",
+      "Carlos Bianchi",
+      "Marcelo Gallardo",
+      "Alfio Basile",
+      "José Pekerman",
+      "Héctor Veira"
+    ],
+    "ans": 1,
+    "exp": "Carlos Bianchi obtuvo 4 Libertadores como entrenador."
+  },
+  {
+    "id": 8,
+    "kind": "Directa",
+    "topic": "Partidos",
+    "diff": "Básica",
+    "q": "¿En qué año se disputó la final de Copa Libertadores entre River y Boca?",
+    "opts": [
+      "2015",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2014"
+    ],
+    "ans": 2,
+    "exp": "La final de Copa Libertadores entre River y Boca se jugó en 2018."
+  },
+  {
+    "id": 9,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino obtuvo la Copa Intercontinental 1994 tras vencer al Milan?",
+    "opts": [
+      "Boca Juniors",
+      "Vélez Sarsfield",
+      "Independiente",
+      "River Plate",
+      "Argentinos Juniors",
+      "Estudiantes"
+    ],
+    "ans": 1,
+    "exp": "Vélez Sarsfield venció al Milan en Tokio en 1994."
+  },
+  {
+    "id": 10,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "Club de Boedo, colores azul y rojo, estadio Pedro Bidegain. ¿Quién soy?",
+    "opts": [
+      "Huracán",
+      "San Lorenzo",
+      "Argentinos Juniors",
+      "Ferro",
+      "Atlanta",
+      "Nueva Chicago"
+    ],
+    "ans": 1,
+    "exp": "San Lorenzo de Almagro."
+  },
+  {
+    "id": 11,
+    "kind": "Directa",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "¿Quién es el máximo goleador histórico de Boca Juniors?",
+    "opts": [
+      "Roberto Cherro",
+      "Martín Palermo",
+      "Francisco Varallo",
+      "Carlos Tevez",
+      "Juan Riquelme",
+      "Rodrigo Palacio"
+    ],
+    "ans": 1,
+    "exp": "Martín Palermo es el máximo goleador histórico de Boca."
+  },
+  {
+    "id": 12,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿A qué selección venció Argentina en la final de la Copa América 2021 en el Maracaná?",
+    "opts": [
+      "Colombia",
+      "Chile",
+      "Brasil",
+      "Uruguay",
+      "Perú",
+      "Ecuador"
+    ],
+    "ans": 2,
+    "exp": "Argentina venció 1-0 a Brasil en el Maracaná."
+  },
+  {
+    "id": 13,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Básica",
+    "q": "Capitán campeón en 1986 y DT de la Selección en los 90, famoso por su libreta táctica. ¿Quién soy?",
+    "opts": [
+      "César Menotti",
+      "Carlos Bilardo",
+      "José Pekerman",
+      "Gerardo Martino",
+      "Jorge Burruchaga",
+      "Oscar Ruggeri"
+    ],
+    "ans": 1,
+    "exp": "Carlos Salvador Bilardo."
+  },
+  {
+    "id": 14,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el estadio de Racing Club?",
+    "opts": [
+      "Tomás Ducó",
+      "Presidente Perón",
+      "Libertadores de América",
+      "Gigante de Arroyito",
+      "José Amalfitani",
+      "Florencio Sola"
+    ],
+    "ans": 1,
+    "exp": "El Cilindro de Avellaneda se llama oficialmente Presidente Perón."
+  },
+  {
+    "id": 15,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Sudamericana 2014?",
+    "opts": [
+      "Lanús",
+      "River Plate",
+      "Independiente",
+      "Defensa y Justicia",
+      "Colón",
+      "Arsenal"
+    ],
+    "ans": 1,
+    "exp": "River Plate conquistó la Copa Sudamericana 2014."
+  },
+  {
+    "id": 16,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Básica",
+    "q": "Ídolo de River como jugador y ganador de dos Libertadores como DT del club. ¿Quién soy?",
+    "opts": [
+      "Ramón Díaz",
+      "Marcelo Gallardo",
+      "Ángel Labruna",
+      "Américo Gallego",
+      "Matías Almeyda",
+      "Emiliano Díaz"
+    ],
+    "ans": 1,
+    "exp": "Marcelo Gallardo."
+  },
+  {
+    "id": 17,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "¿En qué ciudad se juega el Clásico Santafesino?",
+    "opts": [
+      "Rosario",
+      "Paraná",
+      "Santa Fe",
+      "Rafaela",
+      "Córdoba",
+      "Reconquista"
+    ],
+    "ans": 2,
+    "exp": "Unión y Colón disputan el Clásico Santafesino en la ciudad de Santa Fe."
+  },
+  {
+    "id": 18,
+    "kind": "Directa",
+    "topic": "Hazañas",
+    "diff": "Intermedia",
+    "q": "¿Qué jugador anotó el gol decisivo de Argentina en la final del Mundial 1986 ante Alemania Federal?",
+    "opts": [
+      "Diego Maradona",
+      "Jorge Burruchaga",
+      "José Luis Brown",
+      "Jorge Valdano",
+      "Pedro Pasculli",
+      "Héctor Enrique"
+    ],
+    "ans": 1,
+    "exp": "Jorge Burruchaga marcó el 3-2 definitivo."
+  },
+  {
+    "id": 19,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "Club de La Paternal, formador de Maradona y Redondo, campeón de la Libertadores 1985. ¿Quién soy?",
+    "opts": [
+      "Vélez",
+      "Argentinos Juniors",
+      "Platense",
+      "All Boys",
+      "Chacarita",
+      "Tigre"
+    ],
+    "ans": 1,
+    "exp": "Argentinos Juniors."
+  },
+  {
+    "id": 20,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club de La Plata ganó la Copa Libertadores 2009?",
+    "opts": [
+      "Gimnasia",
+      "Estudiantes",
+      "Quilmes",
+      "Cambaceres",
+      "Arsenal",
+      "Defensa y Justicia"
+    ],
+    "ans": 1,
+    "exp": "Estudiantes de La Plata ganó su cuarta Libertadores en 2009."
+  },
+  {
+    "id": 21,
+    "kind": "Directa",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "¿Quién es el máximo goleador histórico de River Plate?",
+    "opts": [
+      "Bernabé Ferreyra",
+      "Ángel Labruna",
+      "Enzo Francescoli",
+      "Rafael Borré",
+      "Norberto Alonso",
+      "Fernando Cavenaghi"
+    ],
+    "ans": 1,
+    "exp": "Ángel Labruna es el máximo artillero histórico de River."
+  },
+  {
+    "id": 22,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Delantero cordobés, figura y goleador del Mundial 1978. ¿Quién soy?",
+    "opts": [
+      "Daniel Passarella",
+      "Mario Alberto Kempes",
+      "Leopoldo Luque",
+      "Osvaldo Ardiles",
+      "René Houseman",
+      "Julio Villa"
+    ],
+    "ans": 1,
+    "exp": "Mario Alberto Kempes."
+  },
+  {
+    "id": 23,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino conquistó la Copa Sudamericana 2020?",
+    "opts": [
+      "Lanús",
+      "Defensa y Justicia",
+      "Colón",
+      "Independiente",
+      "Racing",
+      "Rosario Central"
+    ],
+    "ans": 1,
+    "exp": "Defensa y Justicia ganó la Sudamericana 2020."
+  },
+  {
+    "id": 24,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo más habitual de Talleres de Córdoba?",
+    "opts": [
+      "Gloria",
+      "Matador",
+      "Pirata",
+      "Celeste",
+      "La T",
+      "Decano"
+    ],
+    "ans": 4,
+    "exp": "A Talleres de Córdoba se lo conoce popularmente como La T."
+  },
+  {
+    "id": 25,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Arquero campeón del mundo en 1978, referente histórico de River. ¿Quién soy?",
+    "opts": [
+      "Nery Pumpido",
+      "Ubaldo Fillol",
+      "Sergio Goycochea",
+      "Roberto Abbondanzieri",
+      "Emiliano Martínez",
+      "Carlos Roa"
+    ],
+    "ans": 1,
+    "exp": "Ubaldo Matildo Fillol."
+  },
+  {
+    "id": 26,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Básica",
+    "q": "¿En qué década comenzó oficialmente el profesionalismo en el fútbol argentino?",
+    "opts": [
+      "1910s",
+      "1930s",
+      "1950s",
+      "1970s",
+      "1920s",
+      "1940s"
+    ],
+    "ans": 1,
+    "exp": "El profesionalismo comenzó en 1931 (década de 1930)."
+  },
+  {
+    "id": 27,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Avanzada",
+    "q": "¿Qué club ganó la Copa Libertadores 1962 y 1963?",
+    "opts": [
+      "Independiente",
+      "Santos",
+      "Boca Juniors",
+      "Estudiantes",
+      "Racing",
+      "River Plate"
+    ],
+    "ans": 1,
+    "exp": "El Santos de Pelé ganó las ediciones 1962 y 1963."
+  },
+  {
+    "id": 28,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Entrenador rosarino, emblema de Newell's, ex DT de Argentina y Chile. ¿Quién soy?",
+    "opts": [
+      "Edgardo Bauza",
+      "Marcelo Bielsa",
+      "Gerardo Martino",
+      "Ricardo Gareca",
+      "Miguel Russo",
+      "Jorge Sampaoli"
+    ],
+    "ans": 1,
+    "exp": "Marcelo Bielsa."
+  },
+  {
+    "id": 29,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "¿Cuál es el nombre oficial del estadio de Huracán?",
+    "opts": [
+      "Adolfo Ducó",
+      "Tomás Adolfo Ducó",
+      "Jorge Newbery",
+      "Guillermo Laza",
+      "Don León Kolbovski",
+      "República de Mataderos"
+    ],
+    "ans": 1,
+    "exp": "Estadio Tomás Adolfo Ducó."
+  },
+  {
+    "id": 30,
+    "kind": "Directa",
+    "topic": "Hazañas",
+    "diff": "Básica",
+    "q": "¿Qué futbolista argentino ganó el Balón de Oro en 2023?",
+    "opts": [
+      "Lautaro Martínez",
+      "Lionel Messi",
+      "Ángel Di María",
+      "Julián Álvarez",
+      "Enzo Fernández",
+      "Emiliano Martínez"
+    ],
+    "ans": 1,
+    "exp": "Lionel Messi obtuvo el Balón de Oro 2023."
+  },
+  {
+    "id": 31,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "Club de Victoria, Zona Norte, campeón de la Copa de la Superliga 2019. ¿Quién soy?",
+    "opts": [
+      "San Martín",
+      "Tigre",
+      "Platense",
+      "Sarmiento",
+      "Patronato",
+      "Godoy Cruz"
+    ],
+    "ans": 1,
+    "exp": "Club Atlético Tigre."
+  },
+  {
+    "id": 32,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿Cuántos mundiales ganó la Selección Argentina hasta 2026?",
+    "opts": [
+      "2",
+      "3",
+      "4",
+      "1",
+      "5",
+      "6"
+    ],
+    "ans": 1,
+    "exp": "Argentina suma 3 Copas del Mundo (1978, 1986 y 2022)."
+  },
+  {
+    "id": 33,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Básica",
+    "q": "¿Qué club ganó el Torneo Metropolitano 1981 con Maradona como figura?",
+    "opts": [
+      "Argentinos Juniors",
+      "Boca Juniors",
+      "River Plate",
+      "Ferro",
+      "Independiente",
+      "Rosario Central"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors conquistó el Metropolitano 1981."
+  },
+  {
+    "id": 34,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Enganche gambeteador histórico de River y la Selección en los 90. ¿Quién soy?",
+    "opts": [
+      "Pablo Aimar",
+      "Ariel Ortega",
+      "Javier Saviola",
+      "Andrés D'Alessandro",
+      "Marcelo Salas",
+      "Claudio López"
+    ],
+    "ans": 1,
+    "exp": "Ariel Arnaldo Ortega."
+  },
+  {
+    "id": 35,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino disputó la final de la Copa Sudamericana 2019 frente a Independiente del Valle?",
+    "opts": [
+      "Unión",
+      "Colón",
+      "Newell's",
+      "Banfield",
+      "Gimnasia",
+      "Atlético Tucumán"
+    ],
+    "ans": 1,
+    "exp": "Colón de Santa Fe jugó la final de 2019."
+  },
+  {
+    "id": 36,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "¿Cuál es el clásico rival de Belgrano de Córdoba?",
+    "opts": [
+      "Instituto",
+      "Talleres",
+      "Racing de Córdoba",
+      "Sportivo Belgrano",
+      "Atenas",
+      "Estudiantes de Río Cuarto"
+    ],
+    "ans": 1,
+    "exp": "El clásico cordobés enfrenta a Belgrano y Talleres."
+  },
+  {
+    "id": 37,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Campeón de Copa Libertadores como DT con Liga de Quito y con San Lorenzo. ¿Quién soy?",
+    "opts": [
+      "Ramón Díaz",
+      "Edgardo Bauza",
+      "Américo Gallego",
+      "Claudio Borghi",
+      "Julio Falcioni",
+      "Héctor Cúper"
+    ],
+    "ans": 1,
+    "exp": "Edgardo Bauza."
+  },
+  {
+    "id": 38,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿En qué año ganó Racing Club su única Copa Libertadores?",
+    "opts": [
+      "1965",
+      "1967",
+      "1969",
+      "1971",
+      "1963",
+      "1973"
+    ],
+    "ans": 1,
+    "exp": "Racing ganó la Copa Libertadores en 1967."
+  },
+  {
+    "id": 39,
+    "kind": "Directa",
+    "topic": "Partidos",
+    "diff": "Básica",
+    "q": "¿Qué jugador argentino convirtió un gol en la final del Mundial 2022 antes del tiempo extra?",
+    "opts": [
+      "Alexis Mac Allister",
+      "Ángel Di María",
+      "Rodrigo De Paul",
+      "Cristian Romero",
+      "Nahuel Molina",
+      "Leandro Paredes"
+    ],
+    "ans": 1,
+    "exp": "Ángel Di María anotó el 2-0 en el primer tiempo."
+  },
+  {
+    "id": 40,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "Club de Caballito, campeón invicto del Nacional 1982 y 1984 con Timoteo Griguol. ¿Quién soy?",
+    "opts": [
+      "Vélez",
+      "Ferro Carril Oeste",
+      "Atlanta",
+      "Almagro",
+      "Morón",
+      "Temperley"
+    ],
+    "ans": 1,
+    "exp": "Ferro Carril Oeste."
+  },
+  {
+    "id": 41,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club ganó la Copa Libertadores 2017?",
+    "opts": [
+      "Boca Juniors",
+      "Lanús",
+      "River Plate",
+      "Independiente",
+      "San Lorenzo",
+      "Gremio"
+    ],
+    "ans": 5,
+    "exp": "Gremio venció a Lanús en la final de 2017."
+  },
+  {
+    "id": 42,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de Atlético Tucumán?",
+    "opts": [
+      "Santo",
+      "Decano",
+      "Lobo",
+      "Tiburón",
+      "Halcón",
+      "Funebrero"
+    ],
+    "ans": 1,
+    "exp": "Atlético Tucumán es el Decano."
+  },
+  {
+    "id": 43,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Volante central campeón con el Real Madrid y referente de la Selección en los 90. ¿Quién soy?",
+    "opts": [
+      "Diego Simeone",
+      "Fernando Redondo",
+      "Matías Almeyda",
+      "Esteban Cambiasso",
+      "Javier Mascherano",
+      "Claudio Úbeda"
+    ],
+    "ans": 1,
+    "exp": "Fernando Redondo."
+  },
+  {
+    "id": 44,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Sudamericana 2013?",
+    "opts": [
+      "Vélez",
+      "Lanús",
+      "Tigre",
+      "Arsenal",
+      "Newell's",
+      "Godoy Cruz"
+    ],
+    "ans": 1,
+    "exp": "Lanús ganó la Copa Sudamericana 2013."
+  },
+  {
+    "id": 45,
+    "kind": "Directa",
+    "topic": "Técnicos",
+    "diff": "Básica",
+    "q": "¿Qué DT llevó a Argentina a la final del Mundial 2014?",
+    "opts": [
+      "Gerardo Martino",
+      "Alejandro Sabella",
+      "José Pekerman",
+      "Diego Maradona",
+      "Alfio Basile",
+      "Jorge Sampaoli"
+    ],
+    "ans": 1,
+    "exp": "Alejandro Sabella."
+  },
+  {
+    "id": 46,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "Club de Liniers, campeón del mundo en 1994, estadio José Amalfitani. ¿Quién soy?",
+    "opts": [
+      "Excursionistas",
+      "Vélez Sarsfield",
+      "Nueva Chicago",
+      "Comunicaciones",
+      "Defensores",
+      "Barracas Central"
+    ],
+    "ans": 1,
+    "exp": "Vélez Sarsfield."
+  },
+  {
+    "id": 47,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿Qué futbolista argentino fue figura en el Mundial Sub-20 de 2005?",
+    "opts": [
+      "Sergio Agüero",
+      "Lionel Messi",
+      "Carlos Tevez",
+      "Ángel Correa",
+      "Lautaro Martínez",
+      "Paulo Dybala"
+    ],
+    "ans": 1,
+    "exp": "Lionel Messi fue figura y goleador del Sub-20 de 2005."
+  },
+  {
+    "id": 48,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "¿Cuál es el clásico rival de Gimnasia y Esgrima La Plata?",
+    "opts": [
+      "Quilmes",
+      "Estudiantes de La Plata",
+      "Arsenal",
+      "Defensa y Justicia",
+      "Lanús",
+      "Temperley"
+    ],
+    "ans": 1,
+    "exp": "El Clásico Platense enfrenta a Gimnasia y Estudiantes."
+  },
+  {
+    "id": 49,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Entrenador campeón de Copa América con Argentina en 1991 y 1993. ¿Quién soy?",
+    "opts": [
+      "Carlos Bianchi",
+      "Alfio Basile",
+      "Ramón Díaz",
+      "Daniel Passarella",
+      "Marcelo Bielsa",
+      "Renato Cesarini"
+    ],
+    "ans": 1,
+    "exp": "Alfio Basile."
+  },
+  {
+    "id": 50,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Recopa Sudamericana 2019?",
+    "opts": [
+      "Boca Juniors",
+      "River Plate",
+      "Independiente",
+      "Defensa y Justicia",
+      "Racing",
+      "San Lorenzo"
+    ],
+    "ans": 1,
+    "exp": "River Plate ganó la Recopa Sudamericana 2019."
+  },
+  {
+    "id": 51,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿Qué club argentino ganó la Copa Libertadores 1986?",
+    "opts": [
+      "Independiente",
+      "River Plate",
+      "Boca Juniors",
+      "Argentinos Juniors",
+      "San Lorenzo",
+      "Racing Club"
+    ],
+    "ans": 1,
+    "exp": "River Plate ganó su primera Libertadores en 1986."
+  },
+  {
+    "id": 52,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Básica",
+    "q": "Campeón de Libertadores con Vélez y con Boca como futbolista, hoy DT de élite. ¿Quién soy?",
+    "opts": [
+      "Fernando Gago",
+      "Diego Simeone",
+      "Javier Mascherano",
+      "Esteban Cambiasso",
+      "Mauricio Pochettino",
+      "Gabriel Heinze"
+    ],
+    "ans": 1,
+    "exp": "Diego Simeone."
+  },
+  {
+    "id": 53,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el estadio de Vélez Sarsfield?",
+    "opts": [
+      "Nuevo Gasómetro",
+      "José Amalfitani",
+      "Marcelo Bielsa",
+      "Monumental",
+      "Juan Domingo Perón",
+      "Alberto J. Armando"
+    ],
+    "ans": 1,
+    "exp": "Estadio José Amalfitani."
+  },
+  {
+    "id": 54,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "Club de Boedo que levantó su primera Copa Libertadores en 2014. ¿Quién soy?",
+    "opts": [
+      "Huracán",
+      "San Lorenzo",
+      "Argentinos Juniors",
+      "Lanús",
+      "Banfield",
+      "Colón"
+    ],
+    "ans": 1,
+    "exp": "San Lorenzo."
+  },
+  {
+    "id": 55,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino ganó la Copa Sudamericana 2017?",
+    "opts": [
+      "Racing Club",
+      "Independiente",
+      "Lanús",
+      "Defensa y Justicia",
+      "River Plate",
+      "Rosario Central"
+    ],
+    "ans": 1,
+    "exp": "Independiente ganó la Sudamericana 2017."
+  },
+  {
+    "id": 56,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Básica",
+    "q": "Ex delantero y múltiple campeón como DT de River Plate. ¿Quién soy?",
+    "opts": [
+      "Marcelo Gallardo",
+      "Ramón Díaz",
+      "Reinaldo Merlo",
+      "Leonardo Astrada",
+      "Héctor Veira",
+      "Ángel Cappa"
+    ],
+    "ans": 1,
+    "exp": "Ramón Díaz."
+  },
+  {
+    "id": 57,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿En qué año ganó Boca Juniors su primera Copa Libertadores?",
+    "opts": [
+      "1963",
+      "1977",
+      "1978",
+      "2000",
+      "1969",
+      "1981"
+    ],
+    "ans": 1,
+    "exp": "Boca ganó su primera Libertadores en 1977."
+  },
+  {
+    "id": 58,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de Gimnasia y Esgrima La Plata?",
+    "opts": [
+      "Pincha",
+      "Lobo",
+      "Decano",
+      "Tiburón",
+      "Sabalero",
+      "Funebrero"
+    ],
+    "ans": 1,
+    "exp": "Gimnasia es el Lobo."
+  },
+  {
+    "id": 59,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "Club de Mar del Plata cuya localía habitual es el José María Minella. ¿Quién soy?",
+    "opts": [
+      "Kimberley",
+      "Aldosivi",
+      "Alvarado",
+      "Santamarina",
+      "Olimpo",
+      "Cipolletti"
+    ],
+    "ans": 1,
+    "exp": "Aldosivi."
+  },
+  {
+    "id": 60,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Libertadores 1968, 1969 y 1970?",
+    "opts": [
+      "Independiente",
+      "Estudiantes de La Plata",
+      "Boca Juniors",
+      "River Plate",
+      "Racing Club",
+      "Argentinos Juniors"
+    ],
+    "ans": 1,
+    "exp": "Estudiantes tricampeón de América."
+  },
+  {
+    "id": 61,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Avanzada",
+    "q": "Goleador de San Lorenzo y la Selección en los 70, recordado por su olfato en el área. ¿Quién soy?",
+    "opts": [
+      "Héctor Scotta",
+      "Rubén Ayala",
+      "Carlos Babington",
+      "Oscar Ortiz",
+      "José Sanfilippo",
+      "Norberto Alonso"
+    ],
+    "ans": 0,
+    "exp": "Héctor Scotta."
+  },
+  {
+    "id": 62,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo ganó el Torneo Apertura 2008 tras un triangular con Tigre y San Lorenzo?",
+    "opts": [
+      "River Plate",
+      "Boca Juniors",
+      "Lanús",
+      "Vélez Sarsfield",
+      "Independiente",
+      "Racing Club"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors se impuso en el triangular de 2008."
+  },
+  {
+    "id": 63,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de Newell's Old Boys?",
+    "opts": [
+      "Canalla",
+      "Lepra",
+      "Tatengue",
+      "Matador",
+      "Calamar",
+      "Bohemio"
+    ],
+    "ans": 1,
+    "exp": "Newell's es la Lepra."
+  },
+  {
+    "id": 64,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Entrenador que cortó una racha de 35 años sin títulos locales con Racing en 2001. ¿Quién soy?",
+    "opts": [
+      "Alfio Basile",
+      "Reinaldo Merlo",
+      "Gustavo Costas",
+      "Eduardo Coudet",
+      "Fernando Gago",
+      "Juan Antonio Pizzi"
+    ],
+    "ans": 1,
+    "exp": "Reinaldo Mostaza Merlo."
+  },
+  {
+    "id": 65,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿Qué club argentino ganó la Copa Libertadores 2015?",
+    "opts": [
+      "Boca Juniors",
+      "River Plate",
+      "San Lorenzo",
+      "Independiente",
+      "Estudiantes",
+      "Lanús"
+    ],
+    "ans": 1,
+    "exp": "River Plate ganó la Libertadores 2015."
+  },
+  {
+    "id": 66,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "Club de Vicente López, colores marrón y blanco. ¿Quién soy?",
+    "opts": [
+      "Tigre",
+      "Platense",
+      "Defensores de Belgrano",
+      "Colegiales",
+      "Acassuso",
+      "Chacarita"
+    ],
+    "ans": 1,
+    "exp": "Platense."
+  },
+  {
+    "id": 67,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿En qué año ganó Independiente su séptima Copa Libertadores?",
+    "opts": [
+      "1975",
+      "1984",
+      "1974",
+      "1985",
+      "1973",
+      "1995"
+    ],
+    "ans": 1,
+    "exp": "La séptima llegó en 1984."
+  },
+  {
+    "id": 68,
+    "kind": "Directa",
+    "topic": "Técnicos",
+    "diff": "Básica",
+    "q": "¿Qué DT condujo a la Selección Argentina al título del Mundial 2022?",
+    "opts": [
+      "Gerardo Martino",
+      "Lionel Scaloni",
+      "Jorge Sampaoli",
+      "Edgardo Bauza",
+      "Alejandro Sabella",
+      "José Pekerman"
+    ],
+    "ans": 1,
+    "exp": "Lionel Scaloni."
+  },
+  {
+    "id": 69,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Ídolo de River y campeón del mundo en 1978, autor de goles decisivos en finales. ¿Quién soy?",
+    "opts": [
+      "Enzo Francescoli",
+      "Norberto Alonso",
+      "Oscar Más",
+      "Juan José López",
+      "Daniel Onega",
+      "Reinaldo Merlo"
+    ],
+    "ans": 1,
+    "exp": "Norberto Beto Alonso."
+  },
+  {
+    "id": 70,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el estadio de Rosario Central?",
+    "opts": [
+      "Marcelo Bielsa",
+      "Gigante de Arroyito",
+      "Brigadier López",
+      "15 de Abril",
+      "Kempes",
+      "Malvinas Argentinas"
+    ],
+    "ans": 1,
+    "exp": "Gigante de Arroyito."
+  },
+  {
+    "id": 71,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Capitán campeón del mundo en 1978 y ex DT de la Selección en 1998. ¿Quién soy?",
+    "opts": [
+      "Jorge Valdano",
+      "Daniel Passarella",
+      "Julio Olarticoechea",
+      "Alberto Tarantini",
+      "Luis Galván",
+      "Américo Gallego"
+    ],
+    "ans": 1,
+    "exp": "Daniel Passarella."
+  },
+  {
+    "id": 72,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino conquistó la Recopa Sudamericana 2024?",
+    "opts": [
+      "River Plate",
+      "Rosario Central",
+      "Boca Juniors",
+      "Racing Club",
+      "Independiente",
+      "Estudiantes"
+    ],
+    "ans": 0,
+    "exp": "River Plate."
+  },
+  {
+    "id": 73,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo ganó el Torneo Clausura 2009 con Ricardo Gareca como DT?",
+    "opts": [
+      "Huracán",
+      "Vélez Sarsfield",
+      "Lanús",
+      "Banfield",
+      "Colón",
+      "Newell's"
+    ],
+    "ans": 1,
+    "exp": "Vélez Sarsfield."
+  },
+  {
+    "id": 74,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "Club de Santa Fe, camiseta rojiblanca, clásico rival de Colón. ¿Quién soy?",
+    "opts": [
+      "Patronato",
+      "Unión",
+      "Atlético Rafaela",
+      "Sportivo Las Parejas",
+      "Central Córdoba",
+      "Sarmiento"
+    ],
+    "ans": 1,
+    "exp": "Unión de Santa Fe."
+  },
+  {
+    "id": 75,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Cuántos títulos de Copa Libertadores ganó Boca Juniors entre 2000 y 2007?",
+    "opts": [
+      "3",
+      "4",
+      "2",
+      "5",
+      "1",
+      "6"
+    ],
+    "ans": 1,
+    "exp": "Boca ganó 4 Libertadores en ese ciclo (2000, 2001, 2003 y 2007)."
+  },
+  {
+    "id": 76,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Enganche de Huracán en 1973 y campeón del mundo en 1978. ¿Quién soy?",
+    "opts": [
+      "Carlos Babington",
+      "René Houseman",
+      "Miguel Brindisi",
+      "Jorge Carrascosa",
+      "Omar Larrosa",
+      "Ricardo Villa"
+    ],
+    "ans": 1,
+    "exp": "René Houseman."
+  },
+  {
+    "id": 77,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de Banfield?",
+    "opts": [
+      "Granate",
+      "Taladro",
+      "Halcón",
+      "Cervecero",
+      "Tricolor",
+      "Gaucho"
+    ],
+    "ans": 1,
+    "exp": "Banfield es el Taladro."
+  },
+  {
+    "id": 78,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Libertadores 1996?",
+    "opts": [
+      "Vélez Sarsfield",
+      "River Plate",
+      "Racing Club",
+      "Argentinos Juniors",
+      "San Lorenzo",
+      "Independiente"
+    ],
+    "ans": 1,
+    "exp": "River Plate."
+  },
+  {
+    "id": 79,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Volante central campeón en 1978 y DT campeón con Newell's, River e Independiente. ¿Quién soy?",
+    "opts": [
+      "Miguel Russo",
+      "Américo Gallego",
+      "Claudio Borghi",
+      "Alfio Basile",
+      "Jorge Solari",
+      "Ángel Cappa"
+    ],
+    "ans": 1,
+    "exp": "Américo Gallego."
+  },
+  {
+    "id": 80,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué club ganó el Torneo Metropolitano 1980?",
+    "opts": [
+      "Argentinos Juniors",
+      "River Plate",
+      "Rosario Central",
+      "Racing Club",
+      "Independiente",
+      "Vélez"
+    ],
+    "ans": 1,
+    "exp": "River Plate."
+  },
+  {
+    "id": 81,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Campeón del mundo en 1986 y DT campeón con Argentinos Juniors. ¿Quién soy?",
+    "opts": [
+      "Ricardo Bochini",
+      "Claudio Borghi",
+      "Sergio Batista",
+      "Julio Olarticoechea",
+      "Carlos Tapia",
+      "Marcelo Trobbiani"
+    ],
+    "ans": 1,
+    "exp": "Claudio Borghi."
+  },
+  {
+    "id": 82,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "¿Cuál es el nombre del estadio de Colón de Santa Fe?",
+    "opts": [
+      "15 de Abril",
+      "Brigadier Estanislao López",
+      "Eva Perón",
+      "Florencio Sola",
+      "Ciudad de Vicente López",
+      "Diego Armando Maradona"
+    ],
+    "ans": 1,
+    "exp": "Estadio Brigadier Estanislao López."
+  },
+  {
+    "id": 83,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿Qué club argentino ganó la Copa Sudamericana 2024?",
+    "opts": [
+      "Lanús",
+      "Racing Club",
+      "Defensa y Justicia",
+      "Independiente",
+      "Boca Juniors",
+      "Argentinos Juniors"
+    ],
+    "ans": 1,
+    "exp": "Racing Club."
+  },
+  {
+    "id": 84,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Símbolo de toda la vida en Independiente, ganador de cuatro Copas Libertadores. ¿Quién soy?",
+    "opts": [
+      "Daniel Bertoni",
+      "Ricardo Bochini",
+      "José Pastoriza",
+      "Enzo Trossero",
+      "Jorge Burruchaga",
+      "Francisco Sá"
+    ],
+    "ans": 1,
+    "exp": "Ricardo Bochini."
+  },
+  {
+    "id": 85,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿En qué año ganó Estudiantes de La Plata su cuarto título de Copa Libertadores?",
+    "opts": [
+      "2005",
+      "2009",
+      "2010",
+      "1971",
+      "1983",
+      "2014"
+    ],
+    "ans": 1,
+    "exp": "2009."
+  },
+  {
+    "id": 86,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "Club fundado en 1887 en el sur del Gran Buenos Aires. ¿Quién soy?",
+    "opts": [
+      "Argentino de Quilmes",
+      "Quilmes Atlético Club",
+      "Brown de Adrogué",
+      "Temperley",
+      "Los Andes",
+      "Dock Sud"
+    ],
+    "ans": 1,
+    "exp": "Quilmes Atlético Club."
+  },
+  {
+    "id": 87,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿Qué selección eliminó a Argentina en los cuartos de final del Mundial 2010?",
+    "opts": [
+      "Brasil",
+      "Alemania",
+      "España",
+      "Países Bajos",
+      "Italia",
+      "Francia"
+    ],
+    "ans": 1,
+    "exp": "Alemania."
+  },
+  {
+    "id": 88,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "¿Cuál es el clásico rival de Huracán?",
+    "opts": [
+      "Vélez Sarsfield",
+      "San Lorenzo",
+      "Ferro",
+      "Atlanta",
+      "Nueva Chicago",
+      "Barracas Central"
+    ],
+    "ans": 1,
+    "exp": "San Lorenzo."
+  },
+  {
+    "id": 89,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Ganador de la Copa Sudamericana 2010 con Independiente y DT de Argentina en 2018. ¿Quién soy?",
+    "opts": [
+      "Edgardo Bauza",
+      "Jorge Sampaoli",
+      "Diego Maradona",
+      "Gerardo Martino",
+      "Sebastián Beccacece",
+      "Eduardo Domínguez"
+    ],
+    "ans": 1,
+    "exp": "Jorge Sampaoli."
+  },
+  {
+    "id": 90,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿Qué club argentino ganó la Copa Intercontinental 2000 frente al Real Madrid?",
+    "opts": [
+      "River Plate",
+      "Boca Juniors",
+      "Independiente",
+      "Vélez Sarsfield",
+      "Estudiantes",
+      "Argentinos Juniors"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 91,
+    "kind": "Adivinanza",
+    "topic": "Técnicos",
+    "diff": "Intermedia",
+    "q": "Ex volante de Rosario Central y DT campeón con Racing. ¿Quién soy?",
+    "opts": [
+      "Paolo Montero",
+      "Eduardo Coudet",
+      "Cristian González",
+      "Ariel Holan",
+      "Diego Cocca",
+      "Matías Almeyda"
+    ],
+    "ans": 1,
+    "exp": "Eduardo Coudet."
+  },
+  {
+    "id": 92,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué equipo ganó el Torneo Apertura 2009?",
+    "opts": [
+      "Newell's",
+      "Banfield",
+      "Lanús",
+      "Vélez",
+      "San Lorenzo",
+      "Racing"
+    ],
+    "ans": 1,
+    "exp": "Banfield."
+  },
+  {
+    "id": 93,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de Instituto de Córdoba?",
+    "opts": [
+      "Pirata",
+      "Gloria",
+      "Albiazul",
+      "Decano",
+      "Santo",
+      "Celeste"
+    ],
+    "ans": 1,
+    "exp": "Instituto es la Gloria."
+  },
+  {
+    "id": 94,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "Club de Mataderos, estadio República de Mataderos. ¿Quién soy?",
+    "opts": [
+      "All Boys",
+      "Nueva Chicago",
+      "Almirante Brown",
+      "Morón",
+      "Tristán Suárez",
+      "Deportivo Español"
+    ],
+    "ans": 1,
+    "exp": "Nueva Chicago."
+  },
+  {
+    "id": 95,
+    "kind": "Directa",
+    "topic": "Hazañas",
+    "diff": "Básica",
+    "q": "¿Qué jugador argentino ganó el premio FIFA al mejor arquero en 2022 y 2024?",
+    "opts": [
+      "Gerónimo Rulli",
+      "Emiliano Martínez",
+      "Franco Armani",
+      "Sergio Romero",
+      "Agustín Marchesín",
+      "Walter Benítez"
+    ],
+    "ans": 1,
+    "exp": "Emiliano Dibu Martínez."
+  },
+  {
+    "id": 96,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Avanzada",
+    "q": "¿Qué club ganó la Copa Mercosur 1998?",
+    "opts": [
+      "Boca Juniors",
+      "Cruzeiro",
+      "Palmeiras",
+      "San Lorenzo",
+      "Vasco da Gama",
+      "Independiente"
+    ],
+    "ans": 2,
+    "exp": "Palmeiras ganó la Copa Mercosur 1998."
+  },
+  {
+    "id": 97,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Máximo ganador de títulos en la historia de San Lorenzo. ¿Quién soy?",
+    "opts": [
+      "Bernardo Romeo",
+      "Leandro Romagnoli",
+      "Néstor Ortigoza",
+      "Ignacio Piatti",
+      "Alberto Acosta",
+      "Gonzalo Bergessio"
+    ],
+    "ans": 1,
+    "exp": "Leandro Pipi Romagnoli."
+  },
+  {
+    "id": 98,
+    "kind": "Directa",
+    "topic": "Partidos",
+    "diff": "Básica",
+    "q": "¿En qué año descendió River Plate a la B Nacional?",
+    "opts": [
+      "2010",
+      "2011",
+      "2012",
+      "2013",
+      "2009",
+      "2014"
+    ],
+    "ans": 1,
+    "exp": "2011."
+  },
+  {
+    "id": 99,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el estadio de Argentinos Juniors?",
+    "opts": [
+      "José Amalfitani",
+      "Diego Armando Maradona",
+      "Tomás Ducó",
+      "Norberto Tomaghello",
+      "Claudio Tapia",
+      "Ciudad de Caseros"
+    ],
+    "ans": 1,
+    "exp": "Estadio Diego Armando Maradona."
+  },
+  {
+    "id": 100,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Arquero multicampeón de Libertadores e Intercontinental con Boca Juniors. ¿Quién soy?",
+    "opts": [
+      "Óscar Córdoba",
+      "Roberto Abbondanzieri",
+      "Agustín Rossi",
+      "Esteban Andrada",
+      "Carlos Navarro Montoya",
+      "Mauricio Caranta"
+    ],
+    "ans": 1,
+    "exp": "Roberto Abbondanzieri."
+  },
+  {
+    "id": 101,
+    "kind": "Directa",
+    "topic": "Hazañas",
+    "diff": "Básica",
+    "q": "¿Qué futbolista argentino anotó el segundo gol ante Inglaterra en el Mundial 1986?",
+    "opts": [
+      "Jorge Valdano",
+      "Diego Maradona",
+      "Claudio Caniggia",
+      "Lionel Messi",
+      "Ariel Ortega",
+      "Juan Riquelme"
+    ],
+    "ans": 1,
+    "exp": "Diego Maradona."
+  },
+  {
+    "id": 102,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Delantero veloz que definió el cruce ante Brasil en el Mundial 1990. ¿Quién soy?",
+    "opts": [
+      "Abel Balbo",
+      "Claudio Caniggia",
+      "Gustavo Dezotti",
+      "Pedro Troglio",
+      "Sergio Goycochea",
+      "Julio Olarticoechea"
+    ],
+    "ans": 1,
+    "exp": "Claudio Caniggia."
+  },
+  {
+    "id": 103,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Libertadores 1972, 1973, 1974 y 1975?",
+    "opts": [
+      "Boca Juniors",
+      "Independiente",
+      "Estudiantes",
+      "River Plate",
+      "Racing",
+      "San Lorenzo"
+    ],
+    "ans": 1,
+    "exp": "Independiente."
+  },
+  {
+    "id": 104,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Enganche uruguayo ídolo de River, campeón de la Libertadores 1996. ¿Quién soy?",
+    "opts": [
+      "Antonio Alzamendi",
+      "Enzo Francescoli",
+      "Rubén Sosa",
+      "Santiago Silva",
+      "Rodrigo Mora",
+      "Nicolás De La Cruz"
+    ],
+    "ans": 1,
+    "exp": "Enzo Francescoli."
+  },
+  {
+    "id": 105,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿Cuántos goles marcó Lionel Messi en el Mundial de Qatar 2022?",
+    "opts": [
+      "5",
+      "7",
+      "6",
+      "8",
+      "4",
+      "9"
+    ],
+    "ans": 1,
+    "exp": "7 goles."
+  },
+  {
+    "id": 106,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino ganó la Copa Sudamericana 2002?",
+    "opts": [
+      "River Plate",
+      "San Lorenzo",
+      "Boca Juniors",
+      "Racing",
+      "Independiente",
+      "Colón"
+    ],
+    "ans": 1,
+    "exp": "San Lorenzo."
+  },
+  {
+    "id": 107,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Delantero surgido en Boca con pasos por Corinthians, Manchester United y Juventus. ¿Quién soy?",
+    "opts": [
+      "Mauro Zárate",
+      "Carlos Tevez",
+      "Rodrigo Palacio",
+      "Lisandro López",
+      "Darío Benedetto",
+      "Eduardo Salvio"
+    ],
+    "ans": 1,
+    "exp": "Carlos Tevez."
+  },
+  {
+    "id": 108,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Intermedia",
+    "q": "¿Qué selección venció a Argentina en la final del Mundial 1930?",
+    "opts": [
+      "Brasil",
+      "Uruguay",
+      "Italia",
+      "Estados Unidos",
+      "Chile",
+      "Yugoslavia"
+    ],
+    "ans": 1,
+    "exp": "Uruguay."
+  },
+  {
+    "id": 109,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de San Martín de Tucumán?",
+    "opts": [
+      "Decano",
+      "Ciruja",
+      "Santo",
+      "Lobo",
+      "Gaucho",
+      "Funebrero"
+    ],
+    "ans": 1,
+    "exp": "Cirujas."
+  },
+  {
+    "id": 110,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Arquero clave en las tandas de penales de Argentina en el Mundial 1990. ¿Quién soy?",
+    "opts": [
+      "Luis Islas",
+      "Sergio Goycochea",
+      "Nery Pumpido",
+      "Fabián Cancelarich",
+      "Carlos Roa",
+      "Pablo Cavallero"
+    ],
+    "ans": 1,
+    "exp": "Sergio Goycochea."
+  },
+  {
+    "id": 111,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿En qué año ganó Boca Juniors la Copa Libertadores ante Cruz Azul?",
+    "opts": [
+      "2000",
+      "2001",
+      "2003",
+      "2007",
+      "1999",
+      "2004"
+    ],
+    "ans": 1,
+    "exp": "2001."
+  },
+  {
+    "id": 112,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué club argentino obtuvo el Torneo Clausura 2000?",
+    "opts": [
+      "Boca Juniors",
+      "River Plate",
+      "San Lorenzo",
+      "Independiente",
+      "Racing",
+      "Vélez"
+    ],
+    "ans": 1,
+    "exp": "River Plate."
+  },
+  {
+    "id": 113,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Goleador argentino oro olímpico en 2008 y autor de un gol decisivo para el título del Manchester City en 2012. ¿Quién soy?",
+    "opts": [
+      "Gonzalo Higuaín",
+      "Sergio Agüero",
+      "Mauro Icardi",
+      "Diego Milito",
+      "Ezequiel Lavezzi",
+      "Hernán Crespo"
+    ],
+    "ans": 1,
+    "exp": "Sergio Agüero."
+  },
+  {
+    "id": 114,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Intermedia",
+    "q": "¿Qué futbolista argentino ganó el Mundial Sub-20 de 1979 junto a Maradona?",
+    "opts": [
+      "Jorge Burruchaga",
+      "Ramón Díaz",
+      "Oscar Ruggeri",
+      "Claudio Borghi",
+      "José Luis Brown",
+      "Ricardo Gareca"
+    ],
+    "ans": 1,
+    "exp": "Ramón Díaz."
+  },
+  {
+    "id": 115,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el estadio de Defensa y Justicia?",
+    "opts": [
+      "Florencio Sola",
+      "Norberto Tomaghello",
+      "Centenario",
+      "Juan Carmelo Zerillo",
+      "Ciudad de Lanús",
+      "Nuevo Francisco Urbano"
+    ],
+    "ans": 1,
+    "exp": "Norberto Tomaghello."
+  },
+  {
+    "id": 116,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Delantero formado en Racing, autor de dos goles en la final de Champions 2010 con el Inter. ¿Quién soy?",
+    "opts": [
+      "Gabriel Milito",
+      "Diego Milito",
+      "Lisandro López",
+      "Lautaro Martínez",
+      "Rodrigo Palacio",
+      "Gustavo Bou"
+    ],
+    "ans": 1,
+    "exp": "Diego Milito."
+  },
+  {
+    "id": 117,
+    "kind": "Directa",
+    "topic": "Partidos",
+    "diff": "Básica",
+    "q": "¿En qué estadio se jugó la final de vuelta de la Copa Libertadores 2018?",
+    "opts": [
+      "Monumental",
+      "Santiago Bernabéu",
+      "Bombonera",
+      "Maracaná",
+      "Centenario",
+      "Kempes"
+    ],
+    "ans": 1,
+    "exp": "Santiago Bernabéu, Madrid."
+  },
+  {
+    "id": 118,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Sudamericana 2004?",
+    "opts": [
+      "Arsenal",
+      "Boca Juniors",
+      "Lanús",
+      "Independiente",
+      "River Plate",
+      "Vélez"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 119,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Defensor campeón del mundo en 1986 con pasos por River y Real Madrid. ¿Quién soy?",
+    "opts": [
+      "José Luis Brown",
+      "Oscar Ruggeri",
+      "Jorge Higuaín",
+      "Fabián Basualdo",
+      "Juan Simón",
+      "Julio Olarticoechea"
+    ],
+    "ans": 1,
+    "exp": "Oscar Ruggeri."
+  },
+  {
+    "id": 120,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino ganó la Copa Argentina 2022?",
+    "opts": [
+      "Boca Juniors",
+      "Patronato",
+      "Talleres",
+      "Banfield",
+      "Central Córdoba",
+      "Vélez"
+    ],
+    "ans": 1,
+    "exp": "Patronato."
+  },
+  {
+    "id": 121,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Defensor argentino que anotó un gol ante Francia en el Mundial 2018. ¿Quién soy?",
+    "opts": [
+      "Eduardo Salvio",
+      "Gabriel Mercado",
+      "Marcos Acuña",
+      "Nicolás Tagliafico",
+      "Cristian Ansaldi",
+      "Federico Fazio"
+    ],
+    "ans": 1,
+    "exp": "Gabriel Mercado."
+  },
+  {
+    "id": 122,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿Cuántos títulos de Copa América ganó Argentina hasta 2024?",
+    "opts": [
+      "15",
+      "16",
+      "14",
+      "17",
+      "13",
+      "18"
+    ],
+    "ans": 1,
+    "exp": "16 Copas América."
+  },
+  {
+    "id": 123,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Libertadores 1985?",
+    "opts": [
+      "Independiente",
+      "Argentinos Juniors",
+      "Ferro",
+      "Vélez",
+      "Estudiantes",
+      "Boca Juniors"
+    ],
+    "ans": 1,
+    "exp": "Argentinos Juniors."
+  },
+  {
+    "id": 124,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Extremo subcampeón en 2014 con pasos por San Lorenzo, Napoli y PSG. ¿Quién soy?",
+    "opts": [
+      "Rodrigo Palacio",
+      "Ezequiel Lavezzi",
+      "Ángel Correa",
+      "Maximiliano Rodríguez",
+      "Erik Lamela",
+      "Nicolás Gaitán"
+    ],
+    "ans": 1,
+    "exp": "Ezequiel Lavezzi."
+  },
+  {
+    "id": 125,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de Chacarita Juniors?",
+    "opts": [
+      "Torito",
+      "Funebrero",
+      "Calamar",
+      "Bohemio",
+      "Tricolor",
+      "Cervecero"
+    ],
+    "ans": 1,
+    "exp": "Funebrero."
+  },
+  {
+    "id": 126,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿Qué selección venció a Argentina en las finales de Copa América 2015 y 2016?",
+    "opts": [
+      "Brasil",
+      "Chile",
+      "Colombia",
+      "Uruguay",
+      "Perú",
+      "México"
+    ],
+    "ans": 1,
+    "exp": "Chile."
+  },
+  {
+    "id": 127,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Fui volante en Vélez y en la Selección argentina, campeón en 2008 con el Fortín y con paso por el fútbol español. ¿Quién soy?",
+    "opts": [
+      "Andrés D'Alessandro",
+      "Maximiliano Moralez",
+      "Fernando Belluschi",
+      "Augusto Fernández",
+      "Javier Pastore",
+      "Éver Banega"
+    ],
+    "ans": 3,
+    "exp": "Augusto Fernández."
+  },
+  {
+    "id": 128,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino ganó la Copa Sudamericana 2005?",
+    "opts": [
+      "River Plate",
+      "Boca Juniors",
+      "Colón",
+      "Vélez",
+      "San Lorenzo",
+      "Racing"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 129,
+    "kind": "Directa",
+    "topic": "Hazañas",
+    "diff": "Básica",
+    "q": "¿En qué año ganó Argentina la medalla de oro olímpica en Atenas?",
+    "opts": [
+      "2008",
+      "2004",
+      "2000",
+      "2012",
+      "1996",
+      "2021"
+    ],
+    "ans": 1,
+    "exp": "2004."
+  },
+  {
+    "id": 130,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Goleador formado en River, campeón de Copa América 1993 con Argentina. ¿Quién soy?",
+    "opts": [
+      "Julio Cruz",
+      "Hernán Crespo",
+      "Claudio López",
+      "Abel Balbo",
+      "Guillermo Barros Schelotto",
+      "Martín Palermo"
+    ],
+    "ans": 1,
+    "exp": "Hernán Crespo."
+  },
+  {
+    "id": 131,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿Qué club argentino ganó la Copa Libertadores 2007?",
+    "opts": [
+      "River Plate",
+      "Boca Juniors",
+      "Estudiantes",
+      "San Lorenzo",
+      "Vélez",
+      "Lanús"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 132,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Intermedia",
+    "q": "¿Cuál es el clásico rival de Atlanta?",
+    "opts": [
+      "All Boys",
+      "Chacarita Juniors",
+      "Ferro",
+      "Comunicaciones",
+      "Colegiales",
+      "Armenio"
+    ],
+    "ans": 1,
+    "exp": "Chacarita Juniors."
+  },
+  {
+    "id": 133,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Ídolo multicampeón de Boca junto a Palermo y DT campeón con Lanús. ¿Quién soy?",
+    "opts": [
+      "Gustavo Barros Schelotto",
+      "Guillermo Barros Schelotto",
+      "Sebastián Battaglia",
+      "Hugo Ibarra",
+      "Blas Giunta",
+      "Raúl Cascini"
+    ],
+    "ans": 1,
+    "exp": "Guillermo Barros Schelotto."
+  },
+  {
+    "id": 134,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué equipo argentino ganó el Torneo Inicial 2012?",
+    "opts": [
+      "Newell's",
+      "Vélez Sarsfield",
+      "Lanús",
+      "River Plate",
+      "Boca Juniors",
+      "Arsenal"
+    ],
+    "ans": 1,
+    "exp": "Vélez Sarsfield."
+  },
+  {
+    "id": 135,
+    "kind": "Directa",
+    "topic": "Partidos",
+    "diff": "Básica",
+    "q": "¿Qué futbolista argentino marcó el gol decisivo ante Colombia en la final de la Copa América 2024?",
+    "opts": [
+      "Lionel Messi",
+      "Lautaro Martínez",
+      "Julián Álvarez",
+      "Giovani Lo Celso",
+      "Alexis Mac Allister",
+      "Ángel Di María"
+    ],
+    "ans": 1,
+    "exp": "Lautaro Martínez."
+  },
+  {
+    "id": 136,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "Club de Sarandí, ganador de la Sudamericana 2007 y de la Copa Argentina 2013. ¿Quién soy?",
+    "opts": [
+      "Quilmes",
+      "Arsenal de Sarandí",
+      "Defensa y Justicia",
+      "Brown de Adrogué",
+      "Temperley",
+      "El Porvenir"
+    ],
+    "ans": 1,
+    "exp": "Arsenal de Sarandí."
+  },
+  {
+    "id": 137,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿En qué año ganó Independiente su primera Copa Libertadores?",
+    "opts": [
+      "1965",
+      "1964",
+      "1966",
+      "1972",
+      "1963",
+      "1968"
+    ],
+    "ans": 1,
+    "exp": "1964."
+  },
+  {
+    "id": 138,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué club argentino ganó el Torneo Final 2014?",
+    "opts": [
+      "Boca Juniors",
+      "River Plate",
+      "San Lorenzo",
+      "Racing Club",
+      "Vélez",
+      "Newell's"
+    ],
+    "ans": 1,
+    "exp": "River Plate."
+  },
+  {
+    "id": 139,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Mediocampista de largo ciclo en la Selección argentina y doble oro olímpico. ¿Quién soy?",
+    "opts": [
+      "Lucas Biglia",
+      "Javier Mascherano",
+      "Éver Banega",
+      "Fernando Gago",
+      "Esteban Cambiasso",
+      "Walter Samuel"
+    ],
+    "ans": 1,
+    "exp": "Javier Mascherano."
+  },
+  {
+    "id": 140,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el apodo de Godoy Cruz?",
+    "opts": [
+      "Lobo",
+      "Tomba",
+      "Pirata",
+      "Decano",
+      "Sabalero",
+      "Santo"
+    ],
+    "ans": 1,
+    "exp": "Tomba."
+  },
+  {
+    "id": 141,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Zaguero campeón con Roma e Inter, integrante del cuerpo técnico de Scaloni. ¿Quién soy?",
+    "opts": [
+      "Gabriel Heinze",
+      "Walter Samuel",
+      "Nicolás Burdisso",
+      "Martín Demichelis",
+      "Roberto Ayala",
+      "Fabricio Coloccini"
+    ],
+    "ans": 1,
+    "exp": "Walter Samuel."
+  },
+  {
+    "id": 142,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Básica",
+    "q": "¿Qué selección venció a Argentina en la final del Mundial 1990?",
+    "opts": [
+      "Brasil",
+      "Alemania Federal",
+      "Italia",
+      "Inglaterra",
+      "Países Bajos",
+      "Francia"
+    ],
+    "ans": 1,
+    "exp": "Alemania Federal."
+  },
+  {
+    "id": 143,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Avanzada",
+    "q": "¿Qué club ganó la Copa Sudamericana 2021?",
+    "opts": [
+      "Defensa y Justicia",
+      "Athletico Paranaense",
+      "Colón",
+      "Lanús",
+      "Independiente",
+      "Racing"
+    ],
+    "ans": 1,
+    "exp": "Athletico Paranaense."
+  },
+  {
+    "id": 144,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Delantero campeón olímpico en 1996 con pasos por Racing, Valencia y Lazio. ¿Quién soy?",
+    "opts": [
+      "Ariel Ortega",
+      "Claudio López",
+      "Gustavo López",
+      "Marcelo Delgado",
+      "Luciano Figueroa",
+      "Denis Stracqualursi"
+    ],
+    "ans": 1,
+    "exp": "Claudio López."
+  },
+  {
+    "id": 145,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿Cuál es el estadio de Estudiantes de La Plata?",
+    "opts": [
+      "Juan Carmelo Zerillo",
+      "Jorge Luis Hirschi",
+      "Ciudad de La Plata",
+      "Centenario",
+      "Malvinas",
+      "Eva Perón"
+    ],
+    "ans": 1,
+    "exp": "Estadio Jorge Luis Hirschi (UNO)."
+  },
+  {
+    "id": 146,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino ganó la Copa de la Liga 2023?",
+    "opts": [
+      "River Plate",
+      "Rosario Central",
+      "Boca Juniors",
+      "Racing Club",
+      "Independiente",
+      "Estudiantes"
+    ],
+    "ans": 1,
+    "exp": "Rosario Central."
+  },
+  {
+    "id": 147,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Volante central del Inter campeón de Champions 2010 y mundialista en 2006. ¿Quién soy?",
+    "opts": [
+      "Lucho González",
+      "Esteban Cambiasso",
+      "Maxi Rodríguez",
+      "Pablo Aimar",
+      "Juan Sebastián Verón",
+      "Cristian González"
+    ],
+    "ans": 1,
+    "exp": "Esteban Cambiasso."
+  },
+  {
+    "id": 148,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿En qué año ganó River Plate su cuarta Copa Libertadores?",
+    "opts": [
+      "2015",
+      "2018",
+      "2017",
+      "2019",
+      "2016",
+      "2020"
+    ],
+    "ans": 1,
+    "exp": "2018."
+  },
+  {
+    "id": 149,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué club ganó el Campeonato Nacional 1976 ante River Plate?",
+    "opts": [
+      "River Plate",
+      "Boca Juniors",
+      "Huracán",
+      "Talleres",
+      "Newell's",
+      "Rosario Central"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 150,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Mediocampista campeón de Libertadores 2009 con Estudiantes y dirigente del club. ¿Quién soy?",
+    "opts": [
+      "Juan Ramón Verón",
+      "Juan Sebastián Verón",
+      "Leandro Desábato",
+      "Mariano Andújar",
+      "Rodrigo Braña",
+      "Enzo Pérez"
+    ],
+    "ans": 1,
+    "exp": "Juan Sebastián Verón."
+  },
+  {
+    "id": 151,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "¿En qué año se inauguró el estadio Monumental de River Plate?",
+    "opts": [
+      "1935",
+      "1938",
+      "1940",
+      "1929",
+      "1945",
+      "1931"
+    ],
+    "ans": 1,
+    "exp": "1938."
+  },
+  {
+    "id": 152,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Defensor campeón del mundo en 1986, autor del primer gol argentino en esa final. ¿Quién soy?",
+    "opts": [
+      "Ricardo Giusti",
+      "José Luis Brown",
+      "Sergio Batista",
+      "Julio Olarticoechea",
+      "Héctor Enrique",
+      "Pedro Pasculli"
+    ],
+    "ans": 1,
+    "exp": "José Luis Brown."
+  },
+  {
+    "id": 153,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Básica",
+    "q": "¿Qué equipo ganó la Copa Libertadores 2003?",
+    "opts": [
+      "River Plate",
+      "Boca Juniors",
+      "Santos",
+      "Independiente",
+      "Vélez",
+      "San Lorenzo"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 154,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "Club de Junín, estadio Eva Perón. ¿Quién soy?",
+    "opts": [
+      "Douglas Haig",
+      "Sarmiento",
+      "Agropecuario",
+      "Rivadavia",
+      "Villa Dálmine",
+      "Alvarado"
+    ],
+    "ans": 1,
+    "exp": "Sarmiento."
+  },
+  {
+    "id": 155,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Intermedia",
+    "q": "¿Qué futbolista argentino fue figura del Mundial Sub-20 de 2001?",
+    "opts": [
+      "Carlos Tevez",
+      "Javier Saviola",
+      "Andrés D'Alessandro",
+      "Maxi Rodríguez",
+      "Leandro Romagnoli",
+      "Fabricio Coloccini"
+    ],
+    "ans": 1,
+    "exp": "Javier Saviola."
+  },
+  {
+    "id": 156,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "¿Cuál es el clásico rival de Rosario Central?",
+    "opts": [
+      "Colón",
+      "Newell's Old Boys",
+      "Unión",
+      "Tiro Federal",
+      "Central Córdoba",
+      "Argentino de Rosario"
+    ],
+    "ans": 1,
+    "exp": "Newell's Old Boys."
+  },
+  {
+    "id": 157,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Arquero campeón del mundo en 1986 y DT campeón con River. ¿Quién soy?",
+    "opts": [
+      "Ubaldo Fillol",
+      "Nery Pumpido",
+      "Luis Islas",
+      "Sergio Goycochea",
+      "Héctor Zelada",
+      "Carlos Roa"
+    ],
+    "ans": 1,
+    "exp": "Nery Pumpido."
+  },
+  {
+    "id": 158,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Avanzada",
+    "q": "¿Qué club argentino ganó la Copa Conmebol 1995?",
+    "opts": [
+      "Lanús",
+      "Rosario Central",
+      "Colón",
+      "Gimnasia",
+      "Independiente",
+      "Vélez"
+    ],
+    "ans": 1,
+    "exp": "Rosario Central."
+  },
+  {
+    "id": 159,
+    "kind": "Directa",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "¿En qué ciudad nació Lionel Messi?",
+    "opts": [
+      "Buenos Aires",
+      "Rosario",
+      "Córdoba",
+      "Santa Fe",
+      "La Plata",
+      "Mar del Plata"
+    ],
+    "ans": 1,
+    "exp": "Rosario."
+  },
+  {
+    "id": 160,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Enganche de River y Valencia, integrante del cuerpo técnico de la Selección. ¿Quién soy?",
+    "opts": [
+      "Andrés D'Alessandro",
+      "Pablo Aimar",
+      "Javier Saviola",
+      "Juan Román Riquelme",
+      "Lucho González",
+      "Roberto Ayala"
+    ],
+    "ans": 1,
+    "exp": "Pablo Aimar."
+  },
+  {
+    "id": 161,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Superliga 2019?",
+    "opts": [
+      "Boca Juniors",
+      "Tigre",
+      "Racing Club",
+      "Defensa y Justicia",
+      "Argentinos Juniors",
+      "Atlético Tucumán"
+    ],
+    "ans": 1,
+    "exp": "Tigre."
+  },
+  {
+    "id": 162,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "¿Cuál es el apodo de Central Córdoba de Santiago del Estero?",
+    "opts": [
+      "Gaucho",
+      "Ferroviario",
+      "Decano",
+      "Santo",
+      "Lobo",
+      "Pirata"
+    ],
+    "ans": 1,
+    "exp": "Ferroviario."
+  },
+  {
+    "id": 163,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Zaguero y capitán de la Selección en los 2000, oro olímpico en 2004. ¿Quién soy?",
+    "opts": [
+      "Walter Samuel",
+      "Roberto Ayala",
+      "Gabriel Heinze",
+      "Martín Demichelis",
+      "Fabricio Coloccini",
+      "Nicolás Otamendi"
+    ],
+    "ans": 1,
+    "exp": "Roberto Ayala."
+  },
+  {
+    "id": 164,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino ganó la Copa Libertadores 1965?",
+    "opts": [
+      "Boca Juniors",
+      "Independiente",
+      "Racing",
+      "River Plate",
+      "Estudiantes",
+      "San Lorenzo"
+    ],
+    "ans": 1,
+    "exp": "Independiente."
+  },
+  {
+    "id": 165,
+    "kind": "Directa",
+    "topic": "Partidos",
+    "diff": "Intermedia",
+    "q": "¿En qué año se definió por penales la semifinal de Copa Libertadores entre Boca y River?",
+    "opts": [
+      "2000",
+      "2004",
+      "2005",
+      "1999",
+      "2002",
+      "2006"
+    ],
+    "ans": 1,
+    "exp": "2004."
+  },
+  {
+    "id": 166,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Zurdo creativo campeón olímpico en 2004, con pasos por River, Inter y Porto. ¿Quién soy?",
+    "opts": [
+      "Juan Román Riquelme",
+      "Andrés D'Alessandro",
+      "Mauro Rosales",
+      "César Delgado",
+      "Luciano Galletti",
+      "Mario Santana"
+    ],
+    "ans": 1,
+    "exp": "Andrés D'Alessandro."
+  },
+  {
+    "id": 167,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Intermedia",
+    "q": "¿Qué club ganó el Torneo Apertura 2007 con Miguel Ángel Russo?",
+    "opts": [
+      "River Plate",
+      "Boca Juniors",
+      "Lanús",
+      "Tigre",
+      "Independiente",
+      "San Lorenzo"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 168,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "¿Cuál es el clásico rival de Independiente?",
+    "opts": [
+      "Huracán",
+      "Racing Club",
+      "San Lorenzo",
+      "Lanús",
+      "Banfield",
+      "Quilmes"
+    ],
+    "ans": 1,
+    "exp": "Racing Club."
+  },
+  {
+    "id": 169,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Lateral o central con pasos por Newell's, PSG, Manchester United y Real Madrid. ¿Quién soy?",
+    "opts": [
+      "Juan Pablo Sorín",
+      "Gabriel Heinze",
+      "Javier Zanetti",
+      "Pablo Zabaleta",
+      "Cristian Ansaldi",
+      "Marcos Rojo"
+    ],
+    "ans": 1,
+    "exp": "Gabriel Heinze."
+  },
+  {
+    "id": 170,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Argentina 2019?",
+    "opts": [
+      "Boca Juniors",
+      "River Plate",
+      "Central Córdoba",
+      "Rosario Central",
+      "Talleres",
+      "Defensa y Justicia"
+    ],
+    "ans": 1,
+    "exp": "River Plate."
+  },
+  {
+    "id": 171,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Delantero campeón del mundo en 1978, ídolo en Rosario Central y Valencia. ¿Quién soy?",
+    "opts": [
+      "Daniel Bertoni",
+      "Mario Kempes",
+      "Leopoldo Luque",
+      "René Houseman",
+      "Osvaldo Ardiles",
+      "José Valencia"
+    ],
+    "ans": 1,
+    "exp": "Mario Kempes."
+  },
+  {
+    "id": 172,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Cuántos títulos de Primera División (profesionalismo) tenía Boca Juniors antes del año 2000?",
+    "opts": [
+      "16",
+      "18",
+      "20",
+      "15",
+      "22",
+      "14"
+    ],
+    "ans": 1,
+    "exp": "18 títulos."
+  },
+  {
+    "id": 173,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Intermedia",
+    "q": "¿A qué selección venció Argentina en la final de la Copa América 1993?",
+    "opts": [
+      "Brasil",
+      "México",
+      "Colombia",
+      "Uruguay",
+      "Chile",
+      "Bolivia"
+    ],
+    "ans": 1,
+    "exp": "México."
+  },
+  {
+    "id": 174,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Avanzada",
+    "q": "Club de Bahía Blanca, estadio Roberto Carminatti. ¿Quién soy?",
+    "opts": [
+      "Villa Mitre",
+      "Olimpo",
+      "Bella Vista",
+      "Liniers",
+      "Sansinena",
+      "Huracán de Tres Arroyos"
+    ],
+    "ans": 1,
+    "exp": "Olimpo."
+  },
+  {
+    "id": 175,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo argentino ganó la Copa Libertadores 1994?",
+    "opts": [
+      "Boca Juniors",
+      "Vélez Sarsfield",
+      "River Plate",
+      "Independiente",
+      "San Lorenzo",
+      "Newell's"
+    ],
+    "ans": 1,
+    "exp": "Vélez Sarsfield."
+  },
+  {
+    "id": 176,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Avanzada",
+    "q": "¿En qué año ganó Argentina su primera Copa América?",
+    "opts": [
+      "1916",
+      "1921",
+      "1925",
+      "1929",
+      "1919",
+      "1937"
+    ],
+    "ans": 1,
+    "exp": "1921."
+  },
+  {
+    "id": 177,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Avanzada",
+    "q": "Fui un 5 de mucha entrega en Vélez y la Selección en los 90. ¿Quién soy?",
+    "opts": [
+      "Christian Bassedas",
+      "Marcelo Herrera",
+      "Raúl Cardozo",
+      "Roberto Pompei",
+      "Fabián Cubero",
+      "Claudio Husaín"
+    ],
+    "ans": 0,
+    "exp": "Christian Bassedas."
+  },
+  {
+    "id": 178,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó el Torneo Clausura 2007?",
+    "opts": [
+      "Boca Juniors",
+      "San Lorenzo",
+      "River Plate",
+      "Vélez",
+      "Estudiantes",
+      "Lanús"
+    ],
+    "ans": 1,
+    "exp": "San Lorenzo."
+  },
+  {
+    "id": 179,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "¿Cuál es el apodo de Barracas Central?",
+    "opts": [
+      "Funebrero",
+      "Guapo",
+      "Torito",
+      "Tricolor",
+      "Cervecero",
+      "Gaucho"
+    ],
+    "ans": 1,
+    "exp": "Guapo."
+  },
+  {
+    "id": 180,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Lateral con récord de partidos en el Inter de Milán y largo ciclo en la Selección. ¿Quién soy?",
+    "opts": [
+      "Esteban Cambiasso",
+      "Javier Zanetti",
+      "Walter Samuel",
+      "Julio Cruz",
+      "Rodrigo Palacio",
+      "Mauro Icardi"
+    ],
+    "ans": 1,
+    "exp": "Javier Zanetti."
+  },
+  {
+    "id": 181,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Avanzada",
+    "q": "¿Qué equipo ganó la Copa Sudamericana 2012?",
+    "opts": [
+      "Tigre",
+      "São Paulo",
+      "Universidad de Chile",
+      "Lanús",
+      "Independiente",
+      "River Plate"
+    ],
+    "ans": 1,
+    "exp": "São Paulo."
+  },
+  {
+    "id": 182,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿En qué año ganó Vélez Sarsfield la Copa Libertadores?",
+    "opts": [
+      "1993",
+      "1994",
+      "1995",
+      "1996",
+      "1992",
+      "1997"
+    ],
+    "ans": 1,
+    "exp": "1994."
+  },
+  {
+    "id": 183,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Avanzada",
+    "q": "Surgí de las inferiores de un equipo grande en Argentina, pasé por el fútbol neerlandés vistiendo la camiseta del Ajax a mediados de los 2000, y volví al país para ser un volante creativo recordado en equipos como San Lorenzo. ¿Quién soy?",
+    "opts": [
+      "Sebastián Rusculleda",
+      "Mauro Rosales",
+      "Gastón Sangoy",
+      "Darío Cvitanich",
+      "Mariano Juan",
+      "Iván Gabrich"
+    ],
+    "ans": 0,
+    "exp": "Sebastián Rusculleda (trampa clásica cruzando trayectorias con Rosales)."
+  },
+  {
+    "id": 184,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Argentina 2018?",
+    "opts": [
+      "River Plate",
+      "Rosario Central",
+      "Gimnasia",
+      "Boca Juniors",
+      "Huracán",
+      "Atlético Tucumán"
+    ],
+    "ans": 1,
+    "exp": "Rosario Central."
+  },
+  {
+    "id": 185,
+    "kind": "Directa",
+    "topic": "Clásicos",
+    "diff": "Básica",
+    "q": "¿Cuál es el clásico rival de Lanús?",
+    "opts": [
+      "Quilmes",
+      "Banfield",
+      "Temperley",
+      "Arsenal",
+      "Defensa y Justicia",
+      "Talleres (RE)"
+    ],
+    "ans": 1,
+    "exp": "Banfield."
+  },
+  {
+    "id": 186,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Arquero histórico de Boca en los 70 y 80, récord de presencias en el club. ¿Quién soy?",
+    "opts": [
+      "Carlos Navarro Montoya",
+      "Hugo Orlando Gatti",
+      "Antonio Roma",
+      "Roberto Abbondanzieri",
+      "Óscar Córdoba",
+      "Agustín Rossi"
+    ],
+    "ans": 1,
+    "exp": "Hugo Orlando Gatti."
+  },
+  {
+    "id": 187,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué equipo argentino ganó el Torneo Inicial 2013?",
+    "opts": [
+      "Vélez",
+      "San Lorenzo",
+      "Newell's",
+      "Lanús",
+      "River Plate",
+      "Boca Juniors"
+    ],
+    "ans": 1,
+    "exp": "San Lorenzo."
+  },
+  {
+    "id": 188,
+    "kind": "Directa",
+    "topic": "Selección",
+    "diff": "Intermedia",
+    "q": "¿Qué futbolista argentino ganó el Mundial Sub-20 de 1995?",
+    "opts": [
+      "Pablo Aimar",
+      "Juan Pablo Sorín",
+      "Javier Saviola",
+      "Lionel Messi",
+      "Carlos Tevez",
+      "Ángel Correa"
+    ],
+    "ans": 1,
+    "exp": "Juan Pablo Sorín."
+  },
+  {
+    "id": 189,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Avanzada",
+    "q": "Me decían \"El Rifle\", llegué a jugar en una Selección mayor, levanté la Copa Libertadores y vestí la camiseta de al menos un club grande de la Argentina, aunque mi retiro fue temprano para dedicarme a la música. ¿Quién soy?",
+    "opts": [
+      "Fernando Pandolfi",
+      "Hernán Castellano",
+      "Walter Pandiani",
+      "Claudio Bieler",
+      "Carlos Alberto Pandolfi",
+      "Esteban Dreer"
+    ],
+    "ans": 0,
+    "exp": "Fernando Pandolfi."
+  },
+  {
+    "id": 190,
+    "kind": "Directa",
+    "topic": "Hazañas",
+    "diff": "Avanzada",
+    "q": "¿En qué año ganó Argentina la Copa Confederaciones?",
+    "opts": [
+      "1995",
+      "1992",
+      "1997",
+      "2005",
+      "1999",
+      "2001"
+    ],
+    "ans": 1,
+    "exp": "1992."
+  },
+  {
+    "id": 191,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Recopa Sudamericana 2015?",
+    "opts": [
+      "Boca Juniors",
+      "River Plate",
+      "San Lorenzo",
+      "Independiente",
+      "Lanús",
+      "Vélez"
+    ],
+    "ans": 1,
+    "exp": "River Plate."
+  },
+  {
+    "id": 192,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Delantero surgido en River Plate y referente de la Selección en el ciclo de Sabella. ¿Quién soy?",
+    "opts": [
+      "Lucas Pratto",
+      "Gonzalo Higuaín",
+      "Mauro Boselli",
+      "Martín Palermo",
+      "Germán Denis",
+      "Silvio Romero"
+    ],
+    "ans": 1,
+    "exp": "Gonzalo Higuaín jugó en River Plate (nunca en Boca ni en Vélez) y fue el delantero del ciclo Sabella."
+  },
+  {
+    "id": 193,
+    "kind": "Directa",
+    "topic": "Clubes",
+    "diff": "Intermedia",
+    "q": "¿Cuál es el apodo de Patronato de Paraná?",
+    "opts": [
+      "Sabalero",
+      "Patrón",
+      "Tatengue",
+      "Decano",
+      "Lobo",
+      "Pirata"
+    ],
+    "ans": 1,
+    "exp": "Patrón."
+  },
+  {
+    "id": 194,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Intermedia",
+    "q": "¿Qué equipo ganó el Campeonato Metropolitano 1973?",
+    "opts": [
+      "San Lorenzo",
+      "Huracán",
+      "Independiente",
+      "River Plate",
+      "Boca Juniors",
+      "Rosario Central"
+    ],
+    "ans": 1,
+    "exp": "Huracán."
+  },
+  {
+    "id": 195,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Básica",
+    "q": "Extremo que anotó en finales de JJ.OO. 2008, Copa América 2021, Finalissima 2022 y Mundial 2022. ¿Quién soy?",
+    "opts": [
+      "Rodrigo De Paul",
+      "Ángel Di María",
+      "Giovani Lo Celso",
+      "Paulo Dybala",
+      "Alexis Mac Allister",
+      "Nicolás González"
+    ],
+    "ans": 1,
+    "exp": "Ángel Di María."
+  },
+  {
+    "id": 196,
+    "kind": "Directa",
+    "topic": "Copas",
+    "diff": "Intermedia",
+    "q": "¿Qué club argentino ganó la Copa Argentina 2015?",
+    "opts": [
+      "Rosario Central",
+      "Boca Juniors",
+      "River Plate",
+      "Huracán",
+      "Vélez",
+      "San Lorenzo"
+    ],
+    "ans": 1,
+    "exp": "Boca Juniors."
+  },
+  {
+    "id": 197,
+    "kind": "Directa",
+    "topic": "Partidos",
+    "diff": "Básica",
+    "q": "¿En qué estadio se jugó la Finalissima 2022 entre Argentina e Italia?",
+    "opts": [
+      "Lusail",
+      "Wembley",
+      "Maracaná",
+      "Monumental",
+      "Stade de France",
+      "San Siro"
+    ],
+    "ans": 1,
+    "exp": "Wembley."
+  },
+  {
+    "id": 198,
+    "kind": "Adivinanza",
+    "topic": "Futbolistas",
+    "diff": "Intermedia",
+    "q": "Centrodelantero campeón del mundo en 1978 y figura de River. ¿Quién soy?",
+    "opts": [
+      "Mario Kempes",
+      "Leopoldo Jacinto Luque",
+      "Daniel Killer",
+      "Oscar Ortiz",
+      "Alberto Tarantini",
+      "Julio Villa"
+    ],
+    "ans": 1,
+    "exp": "Leopoldo Jacinto Luque."
+  },
+  {
+    "id": 199,
+    "kind": "Directa",
+    "topic": "Campeonatos",
+    "diff": "Avanzada",
+    "q": "¿Qué equipo argentino ganó el Torneo Final 2013?",
+    "opts": [
+      "Lanús",
+      "Newell's Old Boys",
+      "River Plate",
+      "Vélez",
+      "San Lorenzo",
+      "Boca Juniors"
+    ],
+    "ans": 1,
+    "exp": "Newell's Old Boys."
+  },
+  {
+    "id": 200,
+    "kind": "Adivinanza",
+    "topic": "Clubes",
+    "diff": "Básica",
+    "q": "Club de Caballito, colores verde y blanco. ¿Quién soy?",
+    "opts": [
+      "El Lobo",
+      "Verdolaga",
+      "El Ciclón",
+      "El Pincha",
+      "El Taladro",
+      "La Lepra"
+    ],
+    "ans": 1,
+    "exp": "Ferro Carril Oeste (Verdolaga)."
+  }
+];
+
+    function renderBallSvg(size = 22) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#ffffff" stroke="#0f2419" stroke-width="2"/>
+        <polygon points="16,9 21,13 19,19 13,19 11,13" fill="#0f2419"/>
+        <path d="M16 9V2M21 13L28 11M19 19L25 26M13 19L7 26M11 13L4 11" stroke="#0f2419" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function renderGoalSvg(size = 22) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+        <path d="M4 25V6h28v19" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M8 10h20M8 15h20M8 20h20M13 6v19M18 6v19M23 6v19" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+      </svg>`;
+    }
+
+    const AVATARS = [
+      { id: 'delantero', name: 'Matías', skin: 'var(--skin-1)', hair: 'var(--hair-dark)', jersey: 'var(--player-1)' },
+      { id: 'enganche', name: 'Román', skin: 'var(--skin-2)', hair: 'var(--hair-brown)', jersey: 'var(--player-2)' },
+      { id: 'volante', name: 'Camila', skin: 'var(--skin-3)', hair: 'var(--hair-amber)', jersey: 'var(--player-3)' },
+      { id: 'defensor', name: 'Sofía', skin: 'var(--skin-1)', hair: 'var(--hair-plum)', jersey: 'var(--player-4)' },
+      { id: 'dt', name: 'Bielsa', skin: 'var(--skin-2)', hair: 'var(--hair-dark)', jersey: 'var(--player-5)' },
+      { id: 'extremo', name: 'Lucas', skin: 'var(--skin-3)', hair: 'var(--hair-brown)', jersey: 'var(--player-1)' },
+      { id: 'capitan', name: 'Valeria', skin: 'var(--skin-1)', hair: 'var(--hair-amber)', jersey: 'var(--player-2)' },
+      { id: 'arquero', name: 'Dibu', skin: 'var(--skin-2)', hair: 'var(--hair-dark)', jersey: 'var(--player-3)' }
+    ];
+
+    const PLAYER_COLORS = [
+      { main: 'var(--player-1)', soft: 'var(--player-1-soft)' },
+      { main: 'var(--player-2)', soft: 'var(--player-2-soft)' },
+      { main: 'var(--player-3)', soft: 'var(--player-3-soft)' },
+      { main: 'var(--player-4)', soft: 'var(--player-4-soft)' },
+      { main: 'var(--player-5)', soft: 'var(--player-5-soft)' }
+    ];
+
+    function renderPlayerSvg(avatarId, size = 36) {
+      const av = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M14 58c0-10 8-16 18-16s18 6 18 16H14z" fill="${av.jersey}"/>
+        <circle cx="32" cy="29" r="14" fill="${av.hair}"/>
+        <circle cx="32" cy="31" r="12" fill="${av.skin}"/>
+        <circle cx="27" cy="31" r="2" fill="#0f2419"/>
+        <circle cx="37" cy="31" r="2" fill="#0f2419"/>
+        <path d="M27 37c2 2.4 8 2.4 10 0" stroke="#0f2419" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    const DEFAULT_PLAYERS = [
+      { name: 'Matías', avatarId: 'delantero' },
+      { name: 'Román', avatarId: 'enganche' },
+      { name: 'Camila', avatarId: 'volante' },
+      { name: 'Sofía', avatarId: 'defensor' },
+      { name: 'Bielsa', avatarId: 'dt' }
+    ];
+
+    let appState = {
+      screen: 'setup',
+      soundEnabled: true,
+      setup: { playerCount: 2, timerSec: 60, difficulty: 'all', kind: 'all', goalCells: 30, players: JSON.parse(JSON.stringify(DEFAULT_PLAYERS)) },
+      game: null
+    };
+
+    let timerId = null;
+    // Slots listos para enchufar MP3 reales cuando quieras (ej. './audio/gol.mp3')
+    const CUSTOM_AUDIO_CONFIG = {
+      whistle: null,
+      goal: './Grito de gol.mp4',
+      boo: './Abucheo.mp4',
+      chants: ['./Hinchada.mp4']
+    };
+
+    const CanchaAudio = (() => {
+      let ctx = null;
+      let chantTimer = null;
+      let chantAudio = null;
+      let chantIdx = 0;
+
+      function ensureCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function playCustomOrFallback(slot, fallbackFn) {
+        if (!appState.soundEnabled) return;
+        const srcUrl = CUSTOM_AUDIO_CONFIG[slot];
+        if (srcUrl) {
+          try {
+            const el = new Audio(srcUrl);
+            el.volume = 0.85;
+            el.play().catch(() => fallbackFn());
+            return;
+          } catch (e) {}
+        }
+        fallbackFn();
+      }
+
+      function playWhistleSynth() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const lfo = c.createOscillator();
+        const lfoGain = c.createGain();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(2850, now);
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(38, now);
+        lfoGain.gain.setValueAtTime(180, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+        gain.gain.setValueAtTime(0.22, now + 0.52);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now); lfo.start(now);
+        osc.stop(now + 0.74); lfo.stop(now + 0.74);
+      }
+
+      function playGoalSynth() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const len = Math.floor(c.sampleRate * 1.5);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const noise = c.createBufferSource();
+        noise.buffer = buf;
+        const bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(750, now);
+        bp.frequency.exponentialRampToValueAtTime(1450, now + 0.35);
+        bp.Q.value = 0.85;
+        const nGain = c.createGain();
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.exponentialRampToValueAtTime(0.32, now + 0.12);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.48);
+        noise.connect(bp); bp.connect(nGain); nGain.connect(c.destination);
+        noise.start(now);
+
+        const osc = c.createOscillator();
+        const lp = c.createBiquadFilter();
+        const oGain = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.45);
+        osc.frequency.setValueAtTime(440, now + 1.05);
+        lp.type = 'lowpass';
+        lp.frequency.value = 1200;
+        oGain.gain.setValueAtTime(0.001, now);
+        oGain.gain.linearRampToValueAtTime(0.12, now + 0.14);
+        oGain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+        osc.connect(lp); lp.connect(oGain); oGain.connect(c.destination);
+        osc.start(now); osc.stop(now + 1.48);
+      }
+
+      function playBooSynth() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc1 = c.createOscillator();
+        const osc2 = c.createOscillator();
+        const lp = c.createBiquadFilter();
+        const gain = c.createGain();
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(195, now);
+        osc1.frequency.linearRampToValueAtTime(132, now + 0.95);
+        osc2.frequency.setValueAtTime(200, now);
+        osc2.frequency.linearRampToValueAtTime(128, now + 0.95);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.12);
+        gain.gain.setValueAtTime(0.16, now + 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        osc1.connect(lp); osc2.connect(lp); lp.connect(gain); gain.connect(c.destination);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + 1.08); osc2.stop(now + 1.08);
+      }
+
+      function startChants() {
+        stopChants();
+        if (!appState.soundEnabled) return;
+
+        if (Array.isArray(CUSTOM_AUDIO_CONFIG.chants) && CUSTOM_AUDIO_CONFIG.chants.length > 0) {
+          const playNextTrack = () => {
+            if (!appState.soundEnabled) return;
+            const url = CUSTOM_AUDIO_CONFIG.chants[chantIdx % CUSTOM_AUDIO_CONFIG.chants.length];
+            chantIdx += 1;
+            chantAudio = new Audio(url);
+            chantAudio.volume = 0.25;
+            chantAudio.onended = playNextTrack;
+            chantAudio.play().catch(() => {});
+          };
+          playNextTrack();
+          return;
+        }
+
+        const c = ensureCtx();
+        if (!c) return;
+        const crowdGain = c.createGain();
+        crowdGain.gain.value = 0.08;
+        crowdGain.connect(c.destination);
+        const pattern = [0, 350, 700, 1050, 1300, 1650, 2000];
+        const beat = () => {
+          if (!appState.soundEnabled || !ctx) return;
+          const base = c.currentTime;
+          pattern.forEach((ms, idx) => {
+            const t = base + ms / 1000;
+            const kick = c.createOscillator();
+            const kGain = c.createGain();
+            kick.type = 'sine';
+            kick.frequency.setValueAtTime(idx === 0 ? 115 : 95, t);
+            kick.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+            kGain.gain.setValueAtTime(idx === 0 ? 0.5 : 0.26, t);
+            kGain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            kick.connect(kGain); kGain.connect(crowdGain);
+            kick.start(t); kick.stop(t + 0.24);
+          });
+        };
+        beat();
+        chantTimer = setInterval(beat, 2400);
+      }
+
+      function stopChants() {
+        if (chantTimer) { clearInterval(chantTimer); chantTimer = null; }
+        if (chantAudio) {
+          try { chantAudio.pause(); chantAudio.currentTime = 0; } catch (e) {}
+          chantAudio = null;
+        }
+      }
+
+      return {
+        pitidoInicial: () => playCustomOrFallback('whistle', playWhistleSynth),
+        gritoGol: () => playCustomOrFallback('goal', playGoalSynth),
+        buuuPublico: () => playCustomOrFallback('boo', playBooSynth),
+        startChants,
+        stopChants
+      };
+    })();
+
+    function playTone(type) {
+      if (type === 'goal') CanchaAudio.gritoGol();
+      else CanchaAudio.buuuPublico();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getFilteredIndices() {
+      const { difficulty, kind } = appState.setup;
+      const pool = RAW_QUESTIONS
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => (difficulty === 'all' || q.diff === difficulty) && (kind === 'all' || q.kind === kind))
+        .map(({ idx }) => idx);
+      return pool.length > 0 ? pool : RAW_QUESTIONS.map((_, i) => i);
+    }
+
+    function prepareQuestionInstance(qIdx) {
+      const q = RAW_QUESTIONS[qIdx];
+      const items = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
+      const shuffled = shuffleArray(items);
+      return { ...q, opts: shuffled.map(x => x.text), ans: shuffled.findIndex(x => x.isCorrect) };
+    }
+
+    function setPlayerCount(n) { appState.setup.playerCount = n; renderSetupUI(); }
+    function setTimerDuration(s) { appState.setup.timerSec = s; renderSetupUI(); }
+    function setDifficultyFilter(d) { appState.setup.difficulty = d; renderSetupUI(); }
+    function setKindFilter(k) { appState.setup.kind = k; renderSetupUI(); }
+    function setGoalCells(g) { appState.setup.goalCells = g; renderSetupUI(); }
+    function updatePlayerName(i, v) { appState.setup.players[i].name = v; }
+    function selectPlayerAvatar(i, id) { appState.setup.players[i].avatarId = id; renderSetupUI(); }
+
+    function startNewGame() {
+      stopTimer();
+      const count = appState.setup.playerCount;
+      const players = [];
+      for (let i = 0; i < count; i++) {
+        const cfg = appState.setup.players[i] || DEFAULT_PLAYERS[i];
+        players.push({
+          id: i, name: (cfg.name || '').trim() || `Jugador ${i + 1}`,
+          avatarId: cfg.avatarId, colorIdx: i % 5, pos: 0,
+          streakCorrect: 0, streakWrong: 0, skipNextTurn: false, totalCorrect: 0, totalWrong: 0
+        });
+      }
+      const queue = shuffleArray(getFilteredIndices());
+      appState.game = {
+        timerSec: appState.setup.timerSec, goalCells: appState.setup.goalCells, players,
+        currentPlayerIdx: 0, deckQueue: queue, deckCursor: 0, questionsAnsweredCount: 0,
+        currentQuestion: prepareQuestionInstance(queue[0]), timeLeft: appState.setup.timerSec,
+        turnResolved: false, selectedOption: null, lastOutcome: null, pendingNotice: '', winnerIdx: null
+      };
+      appState.screen = 'game';
+      switchScreen('game');
+      renderGameUI();
+      CanchaAudio.pitidoInicial();
+      setTimeout(() => CanchaAudio.startChants(), 450);
+      startTimer();
+    }
+
+    function stopTimer() { if (timerId !== null) { clearInterval(timerId); timerId = null; } }
+
+    function startTimer() {
+      stopTimer();
+      const g = appState.game;
+      if (!g || g.turnResolved) return;
+      updateTimerDisplay();
+      timerId = setInterval(() => {
+        if (!appState.game || appState.game.turnResolved) { stopTimer(); return; }
+        appState.game.timeLeft = Math.max(0, appState.game.timeLeft - 1);
+        updateTimerDisplay();
+        if (appState.game.timeLeft <= 0) { stopTimer(); resolveAnswer(true); }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const g = appState.game;
+      if (!g) return;
+      const readout = document.getElementById('timer-readout');
+      const fill = document.getElementById('timer-fill');
+      const m = Math.floor(g.timeLeft / 60);
+      const s = g.timeLeft % 60;
+      readout.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      const pct = Math.max(0, Math.min(100, (g.timeLeft / g.timerSec) * 100));
+      fill.style.width = `${pct}%`;
+      readout.classList.toggle('urgent', g.timeLeft <= 10);
+      fill.classList.toggle('urgent', g.timeLeft <= 10);
+    }
+
+    function selectAnswer(optIdx) {
+      const g = appState.game;
+      if (!g || g.turnResolved) return;
+      g.selectedOption = optIdx;
+      stopTimer();
+      resolveAnswer(false);
+    }
+
+    function resolveAnswer(timedOut) {
+      const g = appState.game;
+      const q = g.currentQuestion;
+      const p = g.players[g.currentPlayerIdx];
+      const goal = g.goalCells;
+      const isCorrect = !timedOut && g.selectedOption === q.ans;
+      g.turnResolved = true;
+      g.questionsAnsweredCount += 1;
+
+      if (isCorrect) {
+        playTone('goal');
+        p.pos = Math.min(goal, p.pos + 1);
+        p.totalCorrect += 1; p.streakCorrect += 1; p.streakWrong = 0;
+        if (p.pos >= goal) {
+          g.winnerIdx = p.id;
+          g.lastOutcome = { isCorrect: true, reachedGoal: true, repeatTurn: false, headline: `¡GOLAZO de ${p.name}! Llegó al arco (${goal}/${goal}).` };
+        } else if (p.streakCorrect >= 3) {
+          p.streakCorrect = 0;
+          g.lastOutcome = { isCorrect: true, reachedGoal: false, repeatTurn: true, headline: `¡Correcto! Avanza al ${p.pos} y ¡REPETÍS TURNO!` };
+        } else {
+          g.lastOutcome = { isCorrect: true, reachedGoal: false, repeatTurn: false, headline: `¡Correcto! La pelota avanza al casillero ${p.pos}.` };
+        }
+      } else {
+        playTone('miss');
+        p.pos = Math.max(0, p.pos - 1);
+        p.totalWrong += 1; p.streakWrong += 1; p.streakCorrect = 0;
+        const prefix = timedOut ? '¡Tiempo cumplido!' : 'Respuesta incorrecta.';
+        if (p.streakWrong >= 3) {
+          p.streakWrong = 0; p.skipNextTurn = true;
+          g.lastOutcome = { isCorrect: false, reachedGoal: false, repeatTurn: false, headline: `${prefix} Retrocede al ${p.pos} y pierde el próximo turno.` };
+        } else {
+          g.lastOutcome = { isCorrect: false, reachedGoal: false, repeatTurn: false, headline: `${prefix} La pelota retrocede al casillero ${p.pos}.` };
+        }
+      }
+      renderGameUI();
+    }
+
+    function advanceTurn() {
+      const g = appState.game;
+      if (g.winnerIdx !== null) {
+        appState.screen = 'victory';
+        switchScreen('victory');
+        renderVictoryUI();
+        return;
+      }
+      g.deckCursor += 1;
+      if (g.deckCursor >= g.deckQueue.length) {
+        g.deckQueue = shuffleArray(getFilteredIndices());
+        g.deckCursor = 0;
+      }
+      g.currentQuestion = prepareQuestionInstance(g.deckQueue[g.deckCursor]);
+
+      let notices = [];
+      if (g.lastOutcome && g.lastOutcome.repeatTurn) {
+        notices.push(`¡Racha! ${g.players[g.currentPlayerIdx].name} repite turno.`);
+      } else if (g.players.length > 1) {
+        let next = (g.currentPlayerIdx + 1) % g.players.length;
+        let guard = 0;
+        while (g.players[next].skipNextTurn && guard < g.players.length) {
+          g.players[next].skipNextTurn = false;
+          notices.push(`${g.players[next].name} pierde este turno por 3 fallos seguidos.`);
+          next = (next + 1) % g.players.length;
+          guard += 1;
+        }
+        g.currentPlayerIdx = next;
+      }
+      g.pendingNotice = notices.join(' ');
+      g.turnResolved = false; g.selectedOption = null; g.lastOutcome = null; g.timeLeft = g.timerSec;
+      renderGameUI();
+      startTimer();
+    }
+
+    function returnToSetup() { stopTimer(); CanchaAudio.stopChants(); appState.game = null; appState.screen = 'setup'; switchScreen('setup'); renderSetupUI(); }
+
+    function handleResetClick(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true'; btn.textContent = '¿Seguro? Clic de nuevo';
+        setTimeout(() => { btn.dataset.armed = 'false'; btn.textContent = 'Reiniciar partido'; }, 3000);
+        return;
+      }
+      btn.dataset.armed = 'false'; btn.textContent = 'Reiniciar partido'; returnToSetup();
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      if (!appState.soundEnabled) CanchaAudio.stopChants();
+      else if (appState.screen === 'game') CanchaAudio.startChants();
+      renderTopbar();
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    function switchScreen(name) {
+      ['setup', 'game', 'victory'].forEach(id => document.getElementById(`screen-${id}`).classList.toggle('active', id === name));
+      renderTopbar();
+    }
+
+    function renderTopbar() {
+      document.getElementById('header-ball-wrap').innerHTML = renderBallSvg(28);
+      document.getElementById('sound-label').textContent = appState.soundEnabled ? 'Sonido: Sí' : 'Sonido: No';
+      document.getElementById('btn-reset-game').style.display = appState.screen === 'setup' ? 'none' : 'inline-flex';
+      document.getElementById('sound-icon-wrap').innerHTML = `<i data-lucide="${appState.soundEnabled ? 'volume-2' : 'volume-x'}" style="width:16px;height:16px;"></i>`;
+      document.getElementById('fs-icon-wrap').innerHTML = `<i data-lucide="${document.fullscreenElement ? 'minimize-2' : 'maximize-2'}" style="width:16px;height:16px;"></i>`;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderSetupUI() {
+      document.querySelectorAll('[data-pcount]').forEach(b => b.classList.toggle('active', Number(b.dataset.pcount) === appState.setup.playerCount));
+      document.querySelectorAll('[data-timer]').forEach(b => b.classList.toggle('active', Number(b.dataset.timer) === appState.setup.timerSec));
+      document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === appState.setup.difficulty));
+      document.querySelectorAll('[data-kind]').forEach(b => b.classList.toggle('active', b.dataset.kind === appState.setup.kind));
+      document.querySelectorAll('[data-goal]').forEach(b => b.classList.toggle('active', Number(b.dataset.goal) === appState.setup.goalCells));
+      document.getElementById('setup-msg').textContent = `${getFilteredIndices().length} preguntas disponibles · 6 opciones mezcladas`;
+
+      const list = document.getElementById('players-setup-list');
+      let html = '';
+      for (let i = 0; i < appState.setup.playerCount; i++) {
+        const p = appState.setup.players[i];
+        const col = PLAYER_COLORS[i % 5];
+        html += `
+          <div class="player-setup-card">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="player-color-dot" style="background:${col.main};"></span>
+              <strong>Jugador ${i + 1}</strong>
+              <span style="margin-left:auto;">${renderPlayerSvg(p.avatarId, 28)}</span>
+            </div>
+            <input type="text" maxlength="20" class="text-input" value="${escapeHtml(p.name)}" oninput="updatePlayerName(${i}, this.value)">
+            <div class="avatar-picker">
+              ${AVATARS.map(av => `
+                <button type="button" class="avatar-opt ${p.avatarId === av.id ? 'selected' : ''}" onclick="selectPlayerAvatar(${i}, '${av.id}')">
+                  ${renderPlayerSvg(av.id, 22)}
+                  <span class="avatar-opt-name">${av.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      list.innerHTML = html;
+    }
+
+    function renderGameUI() {
+      const g = appState.game;
+      const p = g.players[g.currentPlayerIdx];
+      const col = PLAYER_COLORS[p.colorIdx % 5];
+      const q = g.currentQuestion;
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      const hudAv = document.getElementById('hud-avatar');
+      hudAv.style.background = col.soft;
+      hudAv.innerHTML = renderPlayerSvg(p.avatarId, 38);
+      document.getElementById('hud-turn-label').textContent = `Turno actual · Jugador ${g.currentPlayerIdx + 1}/${g.players.length}`;
+      document.getElementById('hud-player-name').textContent = `${p.name} · ${p.pos}/${g.goalCells} al arco`;
+
+      const hitDots = [0,1,2].map(n => `<span class="dot ${n < p.streakCorrect ? 'hit' : ''}"></span>`).join('');
+      const missDots = [0,1,2].map(n => `<span class="dot ${n < p.streakWrong ? 'miss' : ''}"></span>`).join('');
+      document.getElementById('hud-streaks').innerHTML = `
+        <span class="pill-badge pill-green">Racha: <span class="streak-dots">${hitDots}</span></span>
+        <span class="pill-badge pill-red">Fallos: <span class="streak-dots">${missDots}</span></span>
+      `;
+      document.getElementById('turn-notice-slot').innerHTML = g.pendingNotice
+        ? `<div class="pill-badge pill-warning" style="padding:8px 12px;border-radius:12px;">${escapeHtml(g.pendingNotice)}</div>`
+        : '';
+
+      document.getElementById('q-topic-badge').textContent = q.topic;
+      document.getElementById('q-kind-badge').textContent = q.kind;
+      document.getElementById('q-diff-badge').textContent = q.diff;
+      document.getElementById('q-counter-badge').textContent = `Jugada ${g.questionsAnsweredCount + (g.turnResolved ? 0 : 1)}`;
+      document.getElementById('q-text').textContent = q.q;
+      document.getElementById('deck-remaining-badge').textContent = `Mazo: ${Math.max(0, g.deckQueue.length - g.deckCursor - 1)}/${g.deckQueue.length}`;
+      document.getElementById('board-goal-title').textContent = `Cancha · Camino de ${g.goalCells} casilleros al arco`;
+
+      document.getElementById('options-grid').innerHTML = q.opts.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (g.turnResolved) {
+          if (idx === q.ans) cls += ' is-correct';
+          else if (idx === g.selectedOption) cls += ' is-wrong';
+          else cls += ' is-dimmed';
+        }
+        return `<button type="button" class="${cls}" ${g.turnResolved ? 'disabled' : ''} onclick="selectAnswer(${idx})"><span class="opt-letter">${letters[idx]}</span><span>${escapeHtml(opt)}</span></button>`;
+      }).join('');
+
+      const fbSlot = document.getElementById('feedback-slot');
+      if (g.turnResolved && g.lastOutcome) {
+        const out = g.lastOutcome;
+        fbSlot.innerHTML = `
+          <div class="feedback-banner ${out.isCorrect ? 'fb-correct' : 'fb-wrong'}">
+            <p class="feedback-title">${escapeHtml(out.headline)}</p>
+            <p class="feedback-exp">${escapeHtml(q.exp)}</p>
+            <div class="feedback-actions">
+              <span class="pill-badge ${out.isCorrect ? 'pill-green' : 'pill-red'}">Correcta: ${letters[q.ans]}</span>
+              <button type="button" class="btn btn-primary" onclick="advanceTurn()">
+                ${out.reachedGoal ? '¡Ver campeón!' : (out.repeatTurn ? '¡Repetir turno!' : 'Siguiente jugada →')}
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        fbSlot.innerHTML = '';
+      }
+      renderPitchTracks();
+      updateTimerDisplay();
+    }
+
+    function renderPitchTracks() {
+      const g = appState.game;
+      const stack = document.getElementById('tracks-stack');
+      stack.dataset.players = String(g.players.length);
+      const goal = g.goalCells;
+      const cols = goal === 10 ? 11 : (goal === 20 ? 11 : 16);
+
+      stack.innerHTML = g.players.map((pl, idx) => {
+        const isActive = idx === g.currentPlayerIdx;
+        const col = PLAYER_COLORS[pl.colorIdx % 5];
+        let cells = '';
+        for (let c = 0; c <= goal; c++) {
+          const isBall = pl.pos === c;
+          const isGoal = c === goal;
+          const isPassed = c > 0 && c < pl.pos;
+          let cls = 'pitch-cell';
+          if (isPassed) cls += ' passed';
+          if (isGoal) cls += ' goal-cell';
+          if (isBall) cls += ' ball-cell';
+
+          let content = `<span class="cell-num">${c === 0 ? 'SAQ' : c}</span>`;
+          if (isBall) content = `<div class="ball-roll">${renderBallSvg(20)}</div><span class="cell-num">${c}</span>`;
+          else if (isGoal) content = `<div>${renderGoalSvg(18)}</div><span class="cell-num">ARCO</span>`;
+          cells += `<div class="${cls}">${content}</div>`;
+        }
+        return `
+          <div class="pitch-track-card ${isActive ? 'is-active' : ''}">
+            <div class="track-meta">
+              <div class="track-player-badge">
+                <span class="player-color-dot" style="background:${col.main};"></span>
+                ${renderPlayerSvg(pl.avatarId, 24)}
+                <span>${escapeHtml(pl.name)}</span>
+                ${isActive ? '<span class="pill-badge pill-warning">En ataque</span>' : ''}
+              </div>
+              <div style="display:flex;gap:4px;">
+                <span class="pill-badge pill-green">${pl.pos}/${goal}</span>
+                <span class="pill-badge pill-blue">${pl.totalCorrect} OK</span>
+              </div>
+            </div>
+            <div class="pitch-lane" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">${cells}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderVictoryUI() {
+      const g = appState.game;
+      const winner = g.players[g.winnerIdx];
+      document.getElementById('victory-avatar-stage').innerHTML = renderPlayerSvg(winner.avatarId, 140);
+      document.getElementById('victory-headline').innerHTML = `¡Campeón, <em>${escapeHtml(winner.name)}</em>!`;
+      document.getElementById('victory-summary').textContent = `Alcanzó el arco (${g.goalCells}/${g.goalCells}) con ${winner.totalCorrect} aciertos.`;
+      const sorted = [...g.players].sort((a, b) => b.pos - a.pos || b.totalCorrect - a.totalCorrect);
+      document.getElementById('standings-list').innerHTML = sorted.map((p, i) => `
+        <div class="standing-row ${p.id === winner.id ? 'winner' : ''}">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="pill-badge pill-green">#${i + 1}</span>
+            ${renderPlayerSvg(p.avatarId, 26)}
+            <strong>${escapeHtml(p.name)}</strong>
+          </div>
+          <span class="pill-badge pill-blue">${p.pos}/${g.goalCells} · ${p.totalCorrect} OK</span>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    renderTopbar();
+    renderSetupUI();
+  </script>
+</body>
+</html>
