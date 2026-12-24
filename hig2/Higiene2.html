@@ -1,0 +1,4152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Camino a la Meta — Higiene II</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Blue / Sky sticker palette) */
+      --background: #f4f9ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #edf5ff;
+      --surface-container-high: #e1efff;
+
+      /* Ink */
+      --on-surface: #13263d;
+      --on-surface-variant: #3b5878;
+
+      /* Rules */
+      --outline: #6c8eb5;
+      --outline-variant: #bfd6f0;
+
+      /* Accents (Medium Blue primary) */
+      --primary: #1d6fd8;
+      --on-primary: #ffffff;
+      --primary-container: #8ec0ff;
+      --primary-soft: #e3f0ff;
+      --on-primary-container: #102642;
+      --secondary: #2b5b9e;
+      --secondary-soft: #e4eefb;
+      --on-secondary: #ffffff;
+      --tertiary: #0284c7;
+      --tertiary-container: #d6f0ff;
+      --error: #c53030;
+      --error-container: #fee2e2;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1d6fd8;
+      --data-2: #2b5b9e;
+      --data-3: #0284c7;
+      --data-4: #d96a00;
+      --data-context: #b6cce6;
+
+      /* Shared semantic tokens */
+      --positive: #15803d;
+      --positive-container: #dcfce7;
+      --on-positive: #ffffff;
+      --warning: #b45309;
+      --warning-container: #fef3c7;
+      --focus: #1d6fd8;
+
+      /* Player & Character SVG Tokens */
+      --player-1: #1d6fd8;
+      --player-1-soft: #e3f0ff;
+      --player-2: #2b5b9e;
+      --player-2-soft: #e4eefb;
+      --player-3: #0284c7;
+      --player-3-soft: #dff4fc;
+      --player-4: #d96a00;
+      --player-4-soft: #ffedd5;
+      --player-5: #15803d;
+      --player-5-soft: #dcfce7;
+
+      --skin-1: #fbd3b6;
+      --skin-2: #e5aa84;
+      --skin-3: #f5c3a6;
+      --hair-dark: #2a1d2e;
+      --hair-brown: #683e2b;
+      --hair-amber: #c9641e;
+      --hair-plum: #592e6b;
+      --cap-black: #1e1822;
+      --cap-edge: #3a3040;
+      --cap-gold: #eab308;
+      --gown-dark: #1d3557;
+      --diploma-paper: #fffdf5;
+      --diploma-ribbon: #1d6fd8;
+      --helmet-yellow: #facc15;
+      --coat-white: #f8fafc;
+      --visor-sky: #bae6fd;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      /* Type scale (Compact to fit single viewport cleanly) */
+      --display-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.85rem);
+      --headline-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.25rem);
+      --subhead-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem);
+      --body-size: clamp(0.84rem, 0.8rem + 0.12vw, 0.92rem);
+      --label-size: 0.7rem;
+
+      /* Shape */
+      --rounded: 0.85rem;
+      --rounded-lg: 1.35rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.2rem;
+      --space-sm: 0.38rem;
+      --space-md: 0.65rem;
+      --space-lg: 0.9rem;
+      --space-xl: 1.25rem;
+      --space-2xl: 2rem;
+
+      /* Style effects (blue tinted shadows) */
+      --shadow-pink: 0 4px 14px rgb(29 111 216 / 0.16);
+      --shadow-pink-deep: 0 8px 22px rgb(29 111 216 / 0.24);
+      --shadow-grape: 0 4px 14px rgb(43 91 158 / 0.15);
+      --shadow-sky: 0 4px 14px rgb(2 132 199 / 0.16);
+      --shadow-green: 0 4px 14px rgb(21 128 61 / 0.2);
+      --shadow-red: 0 4px 14px rgb(197 48 48 / 0.2);
+      --shadow-gold: 0 4px 14px rgb(217 106 0 / 0.2);
+      --pop-scale: scale(1.02);
+      --lift: translateY(-2px);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-micro: 120ms;
+      --dur-short: 200ms;
+      --dur-long: 360ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-md);
+      gap: var(--space-sm);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-pink);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-full);
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-pink);
+    }
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+      color: var(--on-surface);
+    }
+    .brand-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .btn-soft {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-quiet {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .btn-quiet:hover:not(:disabled) {
+      background: var(--primary-soft);
+    }
+
+    .btn-danger-soft {
+      background: var(--error-container);
+      color: var(--error);
+      box-shadow: var(--shadow-red);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pill-pink { background: var(--primary-container); color: var(--on-primary-container); }
+    .pill-grape { background: var(--secondary-soft); color: var(--secondary); }
+    .pill-sky { background: var(--tertiary-container); color: var(--on-surface); }
+    .pill-green { background: var(--positive-container); color: var(--positive); }
+    .pill-red { background: var(--error-container); color: var(--error); }
+    .pill-warning { background: var(--warning-container); color: var(--warning); }
+
+    /* Cards */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-md);
+      min-width: 0;
+    }
+    .card-grape { box-shadow: var(--shadow-grape); }
+    .card-sky { box-shadow: var(--shadow-sky); }
+    .card-hero {
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .section-title {
+      margin: 0 0 var(--space-xs);
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+    .label-kicker {
+      display: block;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      margin-bottom: 2px;
+    }
+
+    /* Views */
+    .screen { display: none; flex-direction: column; gap: var(--space-sm); flex: 1; }
+    .screen.active { display: flex; animation: screenIn var(--dur-long) var(--ease-out); }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Setup Layout - fits cleanly in viewport */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .resume-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--tertiary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      box-shadow: var(--shadow-sky);
+    }
+
+    .segmented-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface-container-high);
+      padding: 3px;
+      border-radius: var(--rounded-full);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .seg-btn {
+      min-height: 32px;
+      padding: 2px var(--space-md);
+      border: none;
+      border-radius: var(--rounded-full);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+    .seg-btn:hover { color: var(--on-surface); transform: scale(1.02); }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .config-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+      align-items: flex-end;
+    }
+
+    .players-setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .player-setup-card {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      box-shadow: var(--shadow-grape);
+    }
+    .player-setup-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .player-color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: var(--rounded-full);
+      flex-shrink: 0;
+    }
+    .input-label {
+      display: block;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      margin-bottom: 2px;
+    }
+    .text-input {
+      width: 100%;
+      min-height: 34px;
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 1.5px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 600;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .avatar-picker {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .avatar-opt {
+      min-height: 36px;
+      padding: 2px;
+      border-radius: 0.6rem;
+      border: 1.5px solid transparent;
+      background: var(--surface-container-low);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: transform var(--dur-micro) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .avatar-opt:hover { transform: var(--pop-scale); }
+    .avatar-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-pink);
+    }
+    .avatar-opt-name {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      text-align: center;
+      line-height: 1.05;
+    }
+
+    .rules-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      font-size: var(--body-size);
+    }
+    .rule-icon-wrap {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded-full);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 0.68rem;
+    }
+
+    /* Game Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-md);
+      align-items: stretch;
+      flex: 1;
+    }
+
+    /* Turn HUD */
+    .turn-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-md);
+      box-shadow: var(--shadow-grape);
+    }
+    .active-player-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .hud-avatar-frame {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded-full);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-pink);
+    }
+    .hud-player-name {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .streak-indicators {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: 2px;
+    }
+    .streak-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--outline-variant);
+    }
+    .dot.hit { background: var(--positive); }
+    .dot.miss { background: var(--error); }
+
+    .timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      min-width: 145px;
+    }
+    .timer-readout {
+      font-size: 1.35rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--on-surface);
+    }
+    .timer-readout.urgent { color: var(--error); }
+    .timer-track {
+      width: 145px;
+      height: 7px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      transition: width 350ms linear, background-color var(--dur-short) var(--ease-out);
+    }
+    .timer-fill.urgent { background: var(--error); }
+
+    /* Board Section (30 Casilleros per participant, dynamically scaled by player count) */
+    .board-panel {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      justify-content: space-between;
+    }
+    .board-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .tracks-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1;
+      justify-content: space-between;
+    }
+    .player-track-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      box-shadow: var(--shadow-sky);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .player-track-card.is-active {
+      box-shadow: var(--shadow-pink-deep);
+      outline: 2.5px solid var(--primary);
+      outline-offset: 0px;
+    }
+    .track-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-bottom: 3px;
+    }
+    .track-player-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 800;
+      font-size: var(--body-size);
+    }
+    .track-stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* All 31 cells (INICIO + 1..30) in a clean responsive row/grid */
+    .cells-grid {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .cell {
+      position: relative;
+      min-height: 30px;
+      border-radius: 0.45rem;
+      background: var(--surface-container);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1px;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-bounce);
+    }
+
+    /* Dynamic scaling as more participants are added (1..5) so all fit without vertical scroll */
+    .tracks-stack[data-players="3"] .cell { min-height: 25px; }
+    .tracks-stack[data-players="3"] .player-track-card { padding: 4px 8px; }
+    .tracks-stack[data-players="4"] .cell { min-height: 21px; }
+    .tracks-stack[data-players="4"] .player-track-card { padding: 3px 7px; }
+    .tracks-stack[data-players="4"] .cell-num { font-size: 0.58rem; }
+    .tracks-stack[data-players="5"] .cell { min-height: 18px; }
+    .tracks-stack[data-players="5"] .player-track-card { padding: 2px 6px; }
+    .tracks-stack[data-players="5"] .cell-num { font-size: 0.54rem; }
+    .tracks-stack[data-players="5"] .track-meta { margin-bottom: 1px; }
+
+    .cell.passed {
+      background: var(--tertiary-container);
+    }
+    .cell.start-cell {
+      background: var(--surface-container-high);
+    }
+    .cell.goal-cell {
+      background: var(--warning-container);
+      box-shadow: var(--shadow-gold);
+    }
+    .cell.current-cell {
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-pink);
+      transform: scale(1.05);
+      z-index: 2;
+    }
+    .cell-num {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--on-surface-variant);
+      line-height: 1;
+    }
+    .cell.goal-cell .cell-num {
+      color: var(--warning);
+    }
+    .token-wrap {
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      animation: tokenHop var(--dur-long) var(--ease-bounce);
+    }
+    @keyframes tokenHop {
+      0% { transform: scale(0.75) translateY(-4px); }
+      60% { transform: scale(1.1) translateY(0); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* Question Panel */
+    .question-panel {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-pink);
+      justify-content: space-between;
+    }
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .q-text {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--on-surface);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .opt-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      font-size: var(--body-size);
+      font-weight: 600;
+      line-height: 1.28;
+      transition: transform var(--dur-micro) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .opt-btn:hover:not(:disabled) {
+      transform: var(--lift);
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.is-selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .opt-btn.is-selected .opt-letter {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--secondary);
+      font-weight: 800;
+      font-size: var(--label-size);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Required Green/Red Feedback */
+    .opt-btn.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-green);
+    }
+    .opt-btn.is-correct .opt-letter {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .opt-btn.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-red);
+    }
+    .opt-btn.is-wrong .opt-letter {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .opt-btn.is-dimmed {
+      opacity: 0.62;
+    }
+
+    .feedback-banner {
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      animation: screenIn var(--dur-short) var(--ease-out);
+    }
+    .feedback-banner.fb-correct {
+      background: var(--positive-container);
+      box-shadow: var(--shadow-green);
+    }
+    .feedback-banner.fb-wrong {
+      background: var(--error-container);
+      box-shadow: var(--shadow-red);
+    }
+    .feedback-title {
+      margin: 0;
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .fb-correct .feedback-title { color: var(--positive); }
+    .fb-wrong .feedback-title { color: var(--error); }
+    .feedback-exp {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .feedback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    /* Notice toast for skipped turns */
+    .turn-notice {
+      background: var(--warning-container);
+      color: var(--warning);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      box-shadow: var(--shadow-gold);
+    }
+
+    /* Victory / Graduation Screen */
+    .victory-stage {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-pink-deep);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: center;
+      flex: 1;
+    }
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      opacity: 0.85;
+      animation: confettiFall 2.6s var(--ease-out) infinite;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.95; }
+      100% { transform: translateY(420px) rotate(320deg); opacity: 0; }
+    }
+    .grad-showcase {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-soft);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-pink);
+    }
+    .grad-hero-svg {
+      animation: gradCelebrate 1.6s var(--ease-bounce) infinite alternate;
+    }
+    @keyframes gradCelebrate {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-6px) scale(1.03); }
+    }
+    .victory-details {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .standings-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .standing-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .standing-row.winner {
+      background: var(--positive-container);
+      box-shadow: var(--shadow-green);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: auto;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-md);
+      box-shadow: var(--shadow-grape);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    /* Component-level Container Queries */
+    @container (max-width: 520px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .setup-grid, .game-layout, .victory-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .timer-box {
+        align-items: flex-start;
+        width: 100%;
+      }
+      .timer-track {
+        width: 100%;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+            <polygon points="18,4 34,12 18,20 2,12" fill="var(--cap-black)" />
+            <path d="M9 16v7c0 3 4 5 9 5s9-2 9-5v-7l-9 4.5L9 16z" fill="var(--cap-edge)" />
+            <line x1="31" y1="13" x2="31" y2="23" stroke="var(--cap-gold)" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="31" cy="24" r="2.2" fill="var(--cap-gold)" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Camino a la <em>Meta</em> — Higiene II</h1>
+          <p class="brand-sub" id="header-subtitle">Desafío interactivo · Mazo ampliado · Tablero de 30 casilleros</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-soft" id="btn-sound" onclick="toggleSound()" aria-pressed="true">
+          <span id="sound-icon-wrap" aria-hidden="true"></span>
+          <span id="sound-label">Sonido: Sí</span>
+        </button>
+        <button type="button" class="btn btn-soft" id="btn-fullscreen" onclick="toggleFullscreen()">
+          <span id="fs-icon-wrap" aria-hidden="true"></span>
+          <span id="fs-label">Pantalla completa</span>
+        </button>
+        <button type="button" class="btn btn-danger-soft" id="btn-reset-game" onclick="handleResetClick(this)" style="display: none;">
+          Reiniciar partida
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP MENU -->
+    <section id="screen-setup" class="screen active" aria-label="Configuración de la partida">
+      <div id="resume-container"></div>
+
+      <div class="setup-grid">
+        <div class="card card-hero" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="label-kicker">Preparación de la partida</span>
+            <h2 class="section-title">Configurá jugadores y temporizador</h2>
+
+            <div class="config-row">
+              <div>
+                <span class="input-label">Participantes (1 a 5)</span>
+                <div class="segmented-group" role="group" aria-label="Cantidad de participantes">
+                  <button type="button" class="seg-btn" data-pcount="1" onclick="setPlayerCount(1)">1</button>
+                  <button type="button" class="seg-btn active" data-pcount="2" onclick="setPlayerCount(2)">2</button>
+                  <button type="button" class="seg-btn" data-pcount="3" onclick="setPlayerCount(3)">3</button>
+                  <button type="button" class="seg-btn" data-pcount="4" onclick="setPlayerCount(4)">4</button>
+                  <button type="button" class="seg-btn" data-pcount="5" onclick="setPlayerCount(5)">5</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="input-label">Tiempo por pregunta</span>
+                <div class="segmented-group" role="group" aria-label="Tiempo por pregunta">
+                  <button type="button" class="seg-btn" data-timer="60" onclick="setTimerDuration(60)">1 min</button>
+                  <button type="button" class="seg-btn active" data-timer="90" onclick="setTimerDuration(90)">1.5 min</button>
+                  <button type="button" class="seg-btn" data-timer="120" onclick="setTimerDuration(120)">2 min</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="input-label">Dificultad</span>
+                <div class="segmented-group" role="group" aria-label="Nivel de dificultad">
+                  <button type="button" class="seg-btn active" data-diff="all" onclick="setDifficultyFilter('all')">Todas</button>
+                  <button type="button" class="seg-btn" data-diff="Básica" onclick="setDifficultyFilter('Básica')">Básica</button>
+                  <button type="button" class="seg-btn" data-diff="Intermedia" onclick="setDifficultyFilter('Intermedia')">Intermedia</button>
+                  <button type="button" class="seg-btn" data-diff="Avanzada" onclick="setDifficultyFilter('Avanzada')">Avanzada</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="input-label">Orden del mazo</span>
+                <div class="segmented-group" role="group" aria-label="Orden de preguntas">
+                  <button type="button" class="seg-btn active" data-order="shuffle" onclick="setDeckOrder('shuffle')">Aleatorio</button>
+                  <button type="button" class="seg-btn" data-order="sequential" onclick="setDeckOrder('sequential')">Temático</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="input-label">Meta (casilleros)</span>
+                <div class="segmented-group" role="group" aria-label="Cantidad de casilleros para ganar">
+                  <button type="button" class="seg-btn" data-goal="10" onclick="setGoalCells(10)">10</button>
+                  <button type="button" class="seg-btn" data-goal="20" onclick="setGoalCells(20)">20</button>
+                  <button type="button" class="seg-btn active" data-goal="30" onclick="setGoalCells(30)">30</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: var(--space-xs);">
+              <span class="input-label">Personalizá cada participante y elegí su personaje</span>
+              <div id="players-setup-list" class="players-setup-grid"></div>
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-md); display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+            <button type="button" class="btn btn-primary" onclick="startNewGame()">
+              ¡Comenzar Camino a la Meta!
+            </button>
+            <span id="setup-msg" class="pill-badge pill-grape">Mazo ampliado · Niveles Básica, Intermedia y Avanzada</span>
+          </div>
+        </div>
+
+        <aside class="card card-grape" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="label-kicker">Reglamento oficial</span>
+            <h2 class="section-title">¿Cómo se juega?</h2>
+            <ul class="rules-list">
+              <li class="rule-item">
+                <span class="rule-icon-wrap pill-green">+1</span>
+                <div><strong>Respuesta correcta:</strong> Avanzás <strong>1 casillero</strong> hacia la meta elegida (10, 20 o 30 casilleros) con feedback verde.</div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon-wrap pill-red">-1</span>
+                <div><strong>Respuesta incorrecta o tiempo agotado:</strong> Retrocedés <strong>1 casillero</strong> (mínimo 0) con feedback rojo y explicación.</div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon-wrap pill-sky">3x</span>
+                <div><strong>3 aciertos consecutivos:</strong> ¡Racha premiada! <strong>Repetís turno</strong> y jugás de nuevo al instante.</div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon-wrap pill-warning">!3</span>
+                <div><strong>3 fallos consecutivos:</strong> Penalización automática: <strong>perdés tu siguiente turno</strong>.</div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon-wrap pill-pink">30</span>
+                <div><strong>Meta configurable (10, 20 o 30):</strong> La ficha viaja con <strong>birrete negro de graduación</strong> hasta alcanzar al graduado con diploma y recibir tu título.</div>
+              </li>
+            </ul>
+          </div>
+          <div style="margin-top: var(--space-sm); padding: var(--space-sm); border-radius: var(--rounded); background: var(--surface-container);">
+            <span class="label-kicker">Temáticas y niveles</span>
+            <p style="margin: 0; color: var(--on-surface-variant); font-size: var(--body-size);">
+              Riesgos higiénicos, marco legal, matrices y comunicación; confort y calidad de aire interior; calefacción y calderas; sustancias peligrosas, SGA y casos históricos; ruido exterior (IRAM 4062), gestión ambiental, EIA y huella; minería, agro, bioseguridad, residuos y radón. Preguntas de dificultad <strong>Básica</strong>, <strong>Intermedia</strong> y <strong>Avanzada</strong> con respuestas variadas y posición aleatoria.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: GAMEPLAY -->
+    <section id="screen-game" class="screen" aria-label="Tablero y preguntas">
+      <!-- Turn HUD -->
+      <div class="turn-hud">
+        <div class="active-player-info">
+          <div class="hud-avatar-frame" id="hud-avatar"></div>
+          <div>
+            <span class="label-kicker" id="hud-turn-label">Turno actual</span>
+            <h2 class="hud-player-name" id="hud-player-name">Jugador 1</h2>
+            <div class="streak-indicators" id="hud-streaks"></div>
+          </div>
+        </div>
+
+        <div class="timer-box">
+          <span class="label-kicker" style="margin: 0;">Tiempo restante</span>
+          <div class="timer-readout" id="timer-readout">01:30</div>
+          <div class="timer-track" aria-hidden="true">
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="turn-notice-slot"></div>
+
+      <div class="game-layout">
+        <!-- Question Panel -->
+        <div class="question-panel" id="question-panel">
+          <div>
+            <div class="q-header">
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <span class="pill-badge pill-grape" id="q-unit-badge">Riesgos Higiénicos</span>
+                <span class="pill-badge pill-sky" id="q-diff-badge">Intermedia</span>
+              </div>
+              <span class="pill-badge pill-pink" id="q-counter-badge">Pregunta 1</span>
+            </div>
+            <h3 class="q-text" id="q-text" style="margin-top:var(--space-xs);">Cargando pregunta…</h3>
+          </div>
+          <div class="options-grid" id="options-grid" role="group" aria-label="Opciones de respuesta"></div>
+          <div id="feedback-slot"></div>
+        </div>
+
+        <!-- 30-Cell Board per Participant -->
+        <div class="card card-sky board-panel">
+          <div class="board-header-row">
+            <div>
+              <span class="label-kicker">Tablero de avance</span>
+              <h3 class="section-title" id="board-goal-title" style="margin: 0;">Camino de 30 casilleros</h3>
+            </div>
+            <span class="pill-badge pill-pink" id="deck-remaining-badge">Mazo: 120 disp.</span>
+          </div>
+          <div class="tracks-stack" id="tracks-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: VICTORY / GRADUATION -->
+    <section id="screen-victory" class="screen" aria-label="Celebración de graduación">
+      <div class="victory-stage">
+        <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+        <div class="grad-showcase">
+          <div class="grad-hero-svg" id="victory-avatar-stage"></div>
+          <span class="pill-badge pill-green" style="margin-top: var(--space-sm);">Título Universitario Alcanzado</span>
+        </div>
+        <div class="victory-details">
+          <span class="label-kicker" id="victory-kicker">¡Llegada al casillero 30!</span>
+          <h2 class="brand-title" id="victory-headline">¡Felicitaciones, <em>Graduado/a</em>!</h2>
+          <p id="victory-summary" style="margin: 0; font-size: var(--subhead-size); color: var(--on-surface-variant);">
+            Completaste exitosamente los 30 casilleros del recorrido de Higiene Laboral y Medio Ambiente II.
+          </p>
+          <div>
+            <span class="label-kicker">Tabla final de posiciones</span>
+            <div class="standings-list" id="standings-list"></div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs);">
+            <button type="button" class="btn btn-primary" onclick="rematchSamePlayers()">
+              Jugar revancha (mismos jugadores)
+            </button>
+            <button type="button" class="btn btn-soft" onclick="returnToSetup()">
+              Volver al menú de inicio
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Persistent Footer with Required Credits -->
+    <footer class="site-footer">
+      <span>Diseño y Dirección Pedagógica: Emiliano Caserta | © Todos los derechos reservados</span>
+      <span>Higiene Laboral y Medio Ambiente II · Mazo ampliado de preguntas</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================
+       1. CHARACTER AVATARS (8 distinct SVG designs)
+    ========================================================= */
+    const AVATARS = [
+      { id: `ing-seguridad`, name: `Sofía`, role: `Ing. Seguridad`, skin: `var(--skin-1)`, hair: `var(--hair-dark)`, outfit: `var(--player-1)`, prop: `helmet` },
+      { id: `prevencionista`, name: `Mateo`, role: `Prevencionista`, skin: `var(--skin-2)`, hair: `var(--hair-brown)`, outfit: `var(--player-2)`, prop: `glasses` },
+      { id: `quimica-amb`, name: `Lucía`, role: `Química Amb.`, skin: `var(--skin-3)`, hair: `var(--hair-amber)`, outfit: `var(--player-3)`, prop: `goggles` },
+      { id: `medico-lab`, name: `Julián`, role: `Médico Laboral`, skin: `var(--skin-1)`, hair: `var(--hair-dark)`, outfit: `var(--player-5)`, prop: `stethoscope` },
+      { id: `inspector-rural`, name: `Valeria`, role: `Seg. Rural`, skin: `var(--skin-2)`, hair: `var(--hair-plum)`, outfit: `var(--player-4)`, prop: `glasses` },
+      { id: `bioseguridad`, name: `Tomás`, role: `Bioseguridad`, skin: `var(--skin-3)`, hair: `var(--hair-brown)`, outfit: `var(--player-3)`, prop: `visor` },
+      { id: `acustico`, name: `Camila`, role: `Acústica`, skin: `var(--skin-1)`, hair: `var(--hair-amber)`, outfit: `var(--player-2)`, prop: `earmuffs` },
+      { id: `brigadista`, name: `Diego`, role: `Brigadista`, skin: `var(--skin-2)`, hair: `var(--hair-dark)`, outfit: `var(--player-1)`, prop: `helmet` }
+    ];
+
+    const PLAYER_COLOR_TOKENS = [
+      { main: `var(--player-1)`, soft: `var(--player-1-soft)` },
+      { main: `var(--player-2)`, soft: `var(--player-2-soft)` },
+      { main: `var(--player-3)`, soft: `var(--player-3-soft)` },
+      { main: `var(--player-4)`, soft: `var(--player-4-soft)` },
+      { main: `var(--player-5)`, soft: `var(--player-5-soft)` }
+    ];
+
+    function renderCharacterSVG(avatarId, mode, sizePx) {
+      const av = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
+      const sz = sizePx || 44;
+
+      const birreteSvg = `
+        <g>
+          <polygon points="32,4 54,13 32,22 10,13" fill="var(--cap-black)" />
+          <path d="M18 16v7c0 2.5 6 4.5 14 4.5s14-2 14-4.5v-7l-14 5.5-14-5.5z" fill="var(--cap-edge)" />
+          <line x1="51" y1="14" x2="51" y2="25" stroke="var(--cap-gold)" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="51" cy="26" r="2.5" fill="var(--cap-gold)" />
+        </g>
+      `;
+
+      let accessory = ``;
+      if (av.prop === `glasses`) {
+        accessory = `
+          <rect x="21" y="29" width="9" height="7" rx="3" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+          <rect x="34" y="29" width="9" height="7" rx="3" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+          <line x1="30" y1="32" x2="34" y2="32" stroke="var(--on-surface)" stroke-width="2" />
+        `;
+      } else if (av.prop === `goggles`) {
+        accessory = `
+          <rect x="20" y="28" width="10" height="8" rx="3.5" fill="var(--visor-sky)" stroke="var(--on-surface)" stroke-width="2" />
+          <rect x="34" y="28" width="10" height="8" rx="3.5" fill="var(--visor-sky)" stroke="var(--on-surface)" stroke-width="2" />
+          <line x1="30" y1="32" x2="34" y2="32" stroke="var(--on-surface)" stroke-width="2" />
+        `;
+      } else if (av.prop === `earmuffs`) {
+        accessory = `
+          <rect x="13" y="27" width="5" height="12" rx="2.5" fill="var(--cap-gold)" />
+          <rect x="46" y="27" width="5" height="12" rx="2.5" fill="var(--cap-gold)" />
+        `;
+      } else if (av.prop === `helmet` && mode === `portrait`) {
+        accessory = `
+          <path d="M17 24c0-9 7-15 15-15s15 6 15 15H17z" fill="var(--helmet-yellow)" />
+          <rect x="15" y="22" width="34" height="4" rx="2" fill="var(--cap-gold)" />
+        `;
+      } else if (av.prop === `visor`) {
+        accessory = `
+          <rect x="19" y="28" width="26" height="10" rx="4" fill="var(--visor-sky)" opacity="0.65" stroke="var(--tertiary)" stroke-width="1.5" />
+        `;
+      }
+
+      if (mode === `graduate`) {
+        return `
+          <svg width="${sz}" height="${sz}" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <path d="M22 88c0-15 11-24 26-24s26 9 26 24H22z" fill="var(--gown-dark)" />
+            <path d="M40 64l8 16 8-16" fill="var(--primary)" />
+            <path d="M68 74c8-6 13-15 13-24" stroke="var(--gown-dark)" stroke-width="9" stroke-linecap="round" />
+            <circle cx="81" cy="48" r="5" fill="${av.skin}" />
+            <g transform="translate(68 35) rotate(16)">
+              <rect x="0" y="0" width="22" height="10" rx="4" fill="var(--diploma-paper)" stroke="var(--outline)" stroke-width="1.8" />
+              <rect x="8" y="-1" width="5" height="12" rx="1.5" fill="var(--diploma-ribbon)" />
+            </g>
+            <g transform="translate(16 14)">
+              <circle cx="32" cy="34" r="15" fill="${av.hair}" />
+              <circle cx="32" cy="36" r="13" fill="${av.skin}" />
+              <path d="M19 32c2-7 8-10 13-10s11 3 13 10c-4-3-8-4-13-4s-9 1-13 4z" fill="${av.hair}" />
+              <circle cx="27" cy="35" r="2" fill="var(--on-surface)" />
+              <circle cx="37" cy="35" r="2" fill="var(--on-surface)" />
+              <path d="M27 41c2 2.8 8 2.8 10 0" stroke="var(--on-surface)" stroke-width="2.2" stroke-linecap="round" />
+              ${accessory}
+              ${birreteSvg}
+            </g>
+          </svg>
+        `;
+      }
+
+      const capOrHairTop = (mode === `token`) ? birreteSvg : ``;
+
+      return `
+        <svg width="${sz}" height="${sz}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M14 60c0-10 8-16 18-16s18 6 18 16H14z" fill="${av.outfit}" />
+          <path d="M26 44l6 8 6-8" fill="var(--coat-white)" />
+          <circle cx="32" cy="31" r="16" fill="${av.hair}" />
+          <circle cx="32" cy="33" r="14" fill="${av.skin}" />
+          <path d="M18 29c2-7 8-10 14-10s12 3 14 10c-4-3-9-4-14-4s-10 1-14 4z" fill="${av.hair}" />
+          <circle cx="26.5" cy="33" r="2" fill="var(--on-surface)" />
+          <circle cx="37.5" cy="33" r="2" fill="var(--on-surface)" />
+          <path d="M27 39c2 2.5 8 2.5 10 0" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round" />
+          ${accessory}
+          ${capOrHairTop}
+        </svg>
+      `;
+    }
+
+    function renderMetaGraduateIcon(sizePx) {
+      const sz = sizePx || 22;
+      return `
+        <svg width="${sz}" height="${sz}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M16 58c0-9 7-15 16-15s16 6 16 15H16z" fill="var(--gown-dark)" />
+          <path d="M44 48c6-4 10-10 10-18" stroke="var(--gown-dark)" stroke-width="6" stroke-linecap="round" />
+          <circle cx="54" cy="29" r="3.5" fill="var(--skin-1)" />
+          <g transform="translate(44 12) rotate(16)">
+            <rect x="0" y="0" width="16" height="7" rx="3" fill="var(--diploma-paper)" stroke="var(--outline)" stroke-width="1.5" />
+            <rect x="6" y="-1" width="4" height="9" rx="1" fill="var(--diploma-ribbon)" />
+          </g>
+          <circle cx="32" cy="28" r="11" fill="var(--skin-1)" />
+          <circle cx="28" cy="28" r="1.6" fill="var(--on-surface)" />
+          <circle cx="36" cy="28" r="1.6" fill="var(--on-surface)" />
+          <path d="M28 33c2 2 6 2 8 0" stroke="var(--on-surface)" stroke-width="1.8" stroke-linecap="round" />
+          <polygon points="32,6 49,13 32,20 15,13" fill="var(--cap-black)" />
+          <path d="M21 15v5c0 2 5 3.5 11 3.5s11-1.5 11-3.5v-5l-11 4.2L21 15z" fill="var(--cap-edge)" />
+          <line x1="47" y1="14" x2="47" y2="22" stroke="var(--cap-gold)" stroke-width="1.8" />
+        </svg>
+      `;
+    }
+
+    /* =========================================================
+       2. EXPANDED QUESTION BANK (120 questions across themes & difficulties)
+       - No references to unit numbers, class numbers, slide/filmina numbers,
+         "en la tabla tal", or "recuperando saberes".
+       - Includes difficulty ('Básica' | 'Intermedia' | 'Avanzada')
+       - Varied answer structures (mostly single-option, plus varied multi/combined options)
+       - Option positions shuffled per question at runtime so correct answer isn't fixed
+    ========================================================= */
+    const RAW_QUESTIONS = [
+      // --- RIESGOS HIGIÉNICOS, MARCO LEGAL Y GESTIÓN (1..20) ---
+      {
+        id: 1, topic: `Riesgos Higiénicos`, diff: `Básica`,
+        q: `¿Qué ocurre cuando los contaminantes químicos, ruidos o residuos de una planta superan los límites internos del establecimiento?`,
+        opts: [
+          `Pueden afectar tanto a los vecinos como al entorno ambiental externo.`,
+          `Desaparecen automáticamente al cruzar la línea perimetral.`,
+          `Solo generan impacto contable, sin efectos sanitarios ni ecológicos.`,
+          `Quedan bajo jurisdicción exclusiva de empresas de seguro privadas.`
+        ],
+        ans: 0,
+        exp: `Los contaminantes y la energía generados en la actividad productiva pueden trascender los límites de la planta e impactar sobre la comunidad vecina y el ambiente.`
+      },
+      {
+        id: 2, topic: `Marco Legal`, diff: `Básica`,
+        q: `En Argentina, ¿cuál es la ley nacional que regula específicamente las condiciones de Higiene y Seguridad en el Trabajo?`,
+        opts: [
+          `Ley N° 20.744 de Contrato de Alquiler Comercial.`,
+          `Ley N° 19.587 de Higiene y Seguridad en el Trabajo.`,
+          `Ley N° 11.723 de Propiedad Intelectual.`,
+          `Ley N° 24.240 de Defensa del Consumidor.`
+        ],
+        ans: 1,
+        exp: `La Ley N° 19.587 establece el marco normativo fundamental de higiene y seguridad laboral en el país, complementado por su decreto reglamentario y la Ley N° 24.557 sobre Riesgos del Trabajo.`
+      },
+      {
+        id: 3, topic: `Incertidumbre`, diff: `Intermedia`,
+        q: `Al cuantificar y evaluar un riesgo higiénico, ¿qué diferencia existe entre la incertidumbre de parámetros y la incertidumbre de modelo?`,
+        opts: [
+          `La de parámetros surge de los datos y mediciones; la de modelo proviene de las fórmulas y supuestos teóricos.`,
+          `La de modelo es solo un error de ortografía en el informe técnico.`,
+          `Ambas significan exactamente lo mismo y se calculan con un termómetro.`,
+          `La de parámetros aplica solo a ruidos y la de modelo solo a residuos sólidos.`
+        ],
+        ans: 0,
+        exp: `La incertidumbre de parámetros se asocia a la variabilidad o precisión de las mediciones, mientras que la de modelo depende de los supuestos y ecuaciones del cálculo.`
+      },
+      {
+        id: 4, topic: `Amenaza y Vulnerabilidad`, diff: `Básica`,
+        q: `En gestión de riesgos, ¿cómo influye una mayor vulnerabilidad de las personas o comunidades expuestas?`,
+        opts: [
+          `Reduce automáticamente la probabilidad de daño.`,
+          `Aumenta la propensión o indefensión frente a amenazas y agrava las consecuencias posibles.`,
+          `Elimina la necesidad de aplicar controles preventivos.`,
+          `Equivale a tener mayor resistencia física y protección legal.`
+        ],
+        ans: 1,
+        exp: `La vulnerabilidad expresa el grado de fragilidad o indefensión frente a una amenaza: a mayor vulnerabilidad, mayor exposición al daño potencial.`
+      },
+      {
+        id: 5, topic: `Percepción del Riesgo`, diff: `Intermedia`,
+        q: `¿Por qué dos grupos sociales o personas pueden percibir de manera distinta un mismo riesgo higiénico o ambiental?`,
+        opts: [
+          `Porque la percepción del riesgo está atravesada por factores culturales, sociales, históricos y experiencias previas.`,
+          `Porque los sentidos humanos funcionan igual en todas las situaciones sin interpretación.`,
+          `Porque las normas técnicas prohíben opinar sobre el entorno laboral.`,
+          `Porque la peligrosidad objetiva nunca existe en la práctica.`
+        ],
+        ans: 0,
+        exp: `La percepción del riesgo se construye social y culturalmente: influyen el contexto histórico, los valores grupales y la familiaridad con el peligro.`
+      },
+      {
+        id: 6, topic: `Análisis de Riesgos`, diff: `Avanzada`,
+        q: `¿Cuál de las siguientes herramientas se utiliza para analizar sistemáticamente desviaciones de proceso y modos de fallo en instalaciones?`,
+        opts: [
+          `HAZOP y FMEA.`,
+          `Balance general contable y libro diario.`,
+          `Cronograma de vacaciones anuales.`,
+          `Inventario de papelería de oficina.`
+        ],
+        ans: 0,
+        exp: `HAZOP (Estudio de Peligros y Operabilidad) y FMEA (Análisis de Modos de Fallo y Efectos), junto con FTA, son metodologías técnicas para identificar fallos y riesgos en procesos.`
+      },
+      {
+        id: 7, topic: `Comunicación de Riesgos`, diff: `Básica`,
+        q: `¿Qué rasgo hace que la comunicación de riesgos sea verdaderamente efectiva en un lugar de trabajo?`,
+        opts: [
+          `Ser bidireccional, clara y orientada a promover participación y conductas preventivas voluntarias.`,
+          `Limitarse a colgar un cartel con letra diminuta una sola vez al año.`,
+          `Ocultar los peligros para evitar que los trabajadores hagan preguntas.`,
+          `Aplicarse únicamente después de que ocurra un accidente grave.`
+        ],
+        ans: 0,
+        exp: `La comunicación preventiva eficaz es un diálogo bidireccional que facilita comprender el peligro y adoptar hábitos seguros de manera consciente.`
+      },
+      {
+        id: 8, topic: `Peligrosidad vs Percepción`, diff: `Intermedia`,
+        q: `¿Qué ocurre habitualmente con contaminantes de efecto crónico o silencioso (sin olor ni dolor inmediato)?`,
+        opts: [
+          `Su percepción subjetiva suele ser baja al inicio, lo que exige reforzar la información y capacitación preventiva.`,
+          `Son detectados al instante por el organismo con alarma dolorosa.`,
+          `No representan ningún riesgo sanitario a mediano o largo plazo.`,
+          `Se controlan solos sin necesidad de medición ni gestión.`
+        ],
+        ans: 0,
+        exp: `Cuando el daño no es inmediato ni evidente, las personas tienden a subestimar el peligro, por lo que se requiere mayor comunicación técnica y vigilancia.`
+      },
+      {
+        id: 9, topic: `Mensajes Preventivos`, diff: `Básica`,
+        q: `Para redactar mensajes preventivos claros y memorables en seguridad y salud, ¿qué práctica resulta más recomendable?`,
+        opts: [
+          `Usar frases breves, evitar tecnicismos innecesarios y concentrarse en pocas ideas clave.`,
+          `Escribir bloques largos llenos de siglas sin explicar qué significan.`,
+          `Mezclar diez advertencias distintas en una misma oración extensa.`,
+          `Usar comparaciones confusas que minimicen el riesgo real.`
+        ],
+        ans: 0,
+        exp: `Los mensajes preventivos funcionan mejor cuando son concisos, directos, libres de jerga confusa y focalizados en puntos clave claros.`
+      },
+      {
+        id: 10, topic: `Riesgos Evitables`, diff: `Básica`,
+        q: `Si al relevar un puesto de trabajo se detecta un riesgo que es claramente evitable, ¿cuál es la acción prioritaria?`,
+        opts: [
+          `Eliminación del riesgo en su origen.`,
+          `Esperar a que se cumpla el próximo trimestre para analizarlo.`,
+          `Compensarlo con un plus salarial sin modificar el peligro.`,
+          `Anotarlo en un cuaderno sin intervenir.`
+        ],
+        ans: 0,
+        exp: `Frente a un riesgo evitable, la prioridad absoluta es eliminarlo de raíz antes de pasar a esquemas de evaluación y control de riesgos residuales.`
+      },
+      {
+        id: 11, topic: `Ciclo de Higiene`, diff: `Intermedia`,
+        q: `¿Cuál es el orden lógico de las etapas técnicas en higiene laboral frente a un agente contaminante no evitable?`,
+        opts: [
+          `Identificación → Localización → Cuantificación → Evaluación → Planificación preventiva.`,
+          `Evaluación → Planificación preventiva → Identificación → Cuantificación → Localización.`,
+          `Cuantificación → Planificación preventiva → Evaluación → Identificación → Localización.`,
+          `Planificación preventiva → Identificación → Evaluación → Localización → Cuantificación.`
+        ],
+        ans: 0,
+        exp: `Primero se identifica el agente, luego se localiza dónde se genera, propaga y afecta, se cuantifica con instrumental, se evalúa frente a valores de referencia y se planifica la prevención.`
+      },
+      {
+        id: 12, topic: `Localización del Agente`, diff: `Intermedia`,
+        q: `En higiene laboral, ¿qué información aporta específicamente la etapa de «Localización»?`,
+        opts: [
+          `Dónde se origina el contaminante, por dónde se propaga, quiénes pueden exponerse y en qué momentos ocurre.`,
+          `El precio de mercado del equipo de medición.`,
+          `La firma del representante legal en el acta de inicio.`,
+          `El porcentaje de ausentismo administrativo anual.`
+        ],
+        ans: 0,
+        exp: `Localizar permite ubicar las fuentes emisoras, trayectorias de dispersión, puestos receptores y momentos de la jornada con mayor exposición.`
+      },
+      {
+        id: 13, topic: `Medición y Evaluación`, diff: `Básica`,
+        q: `¿Qué implica «cuantificar» un agente higiénico en el ambiente laboral?`,
+        opts: [
+          `Determinar su magnitud o concentración mediante instrumentos o métodos de muestreo adecuados.`,
+          `Adivinar su nivel a ojo sin tomar muestras ni lecturas.`,
+          `Cerrar la planta durante seis meses sin medir nada.`,
+          `Sustituir el análisis técnico por una votación.`
+        ],
+        ans: 0,
+        exp: `Cuantificar consiste en medir objetivamente la intensidad o concentración del agente mediante instrumental calibrado o muestreo técnico.`
+      },
+      {
+        id: 14, topic: `Mejora Continua`, diff: `Intermedia`,
+        q: `¿Qué caracteriza a la mejora continua en la gestión preventiva cotidiana?`,
+        opts: [
+          `Es una práctica sostenida en el tiempo, integrada a la gestión real, más allá de obtener un certificado formal.`,
+          `Es un trámite único que termina cuando se imprime un diploma.`,
+          `Solo aplica a empresas de más de cinco mil empleados.`,
+          `Reemplaza la revisión periódica de los controles.`
+        ],
+        ans: 0,
+        exp: `La mejora continua exige revisar, corregir y perfeccionar de manera constante las medidas preventivas en la operación diaria, no solo cumplir con una certificación.`
+      },
+      {
+        id: 15, topic: `Multicausalidad`, diff: `Básica`,
+        q: `¿Por qué un diagnóstico superficial de un accidente o desvío higiénico suele fallar en prevenir repeticiones?`,
+        opts: [
+          `Porque los eventos laborales suelen ser multicausales y atender una sola causa parcial deja intactos otros factores.`,
+          `Porque los accidentes nunca tienen causas identificables.`,
+          `Porque corregir un problema empeora siempre la seguridad.`,
+          `Porque las fallas técnicas nunca se relacionan con la organización.`
+        ],
+        ans: 0,
+        exp: `Los incidentes y exposiciones responden a múltiples factores interrelacionados; un buen diagnóstico detecta causas de fondo técnicas, humanas y organizativas.`
+      },
+      {
+        id: 16, topic: `Gestión y Personas`, diff: `Básica`,
+        q: `¿Qué beneficio aporta integrar la prevención de riesgos higiénicos con la gestión de personas en una organización?`,
+        opts: [
+          `Cuida la salud de los equipos, reduce el ausentismo y favorece la sostenibilidad operativa.`,
+          `Aumenta los tiempos muertos por desorganización interna.`,
+          `Hace innecesaria la capacitación técnica del personal.`,
+          `Limita la prevención a un área aislada sin vínculo con la operación.`
+        ],
+        ans: 0,
+        exp: `Integrar higiene y gestión de personas protege la salud laboral, disminuye ausencias por enfermedad o accidente y mejora el desempeño organizacional.`
+      },
+      {
+        id: 17, topic: `Riesgo Residual`, diff: `Intermedia`,
+        q: `Luego de aplicar controles preventivos sobre un riesgo no evitable, ¿qué representa el «riesgo residual»?`,
+        opts: [
+          `El nivel de riesgo que permanece tras implementar las medidas de control previstas.`,
+          `El riesgo inexistente que no requiere ningún seguimiento.`,
+          `La ganancia económica obtenida por vender chatarra.`,
+          `La temperatura máxima del exterior en verano.`
+        ],
+        ans: 0,
+        exp: `Incluso después de aplicar controles, suele quedar un riesgo residual que debe evaluarse para verificar si es aceptable o requiere medidas adicionales.`
+      },
+      {
+        id: 18, topic: `Jerarquía Preventiva`, diff: `Básica`,
+        q: `¿Cuál es el criterio general para ordenar las medidas de control frente a un riesgo laboral?`,
+        opts: [
+          `Actuar primero sobre el origen o el medio antes de depender exclusivamente del equipo de protección personal.`,
+          `Elegir siempre la medida más cara aunque no reduzca la exposición.`,
+          `Dejar la protección personal como única medida permanente.`,
+          `Aplicar controles solo si ocurre una inspección externa.`
+        ],
+        ans: 0,
+        exp: `Eliminar o reducir el peligro en la fuente y controlar su propagación en el medio es más confiable que depender únicamente de barreras individuales.`
+      },
+      {
+        id: 19, topic: `Vigilancia Ambiental`, diff: `Intermedia`,
+        q: `¿Por qué es importante que las mediciones higiénicas reflejen condiciones representativas de trabajo?`,
+        opts: [
+          `Porque medir solo en momentos atípicos o sin operación real puede subestimar o distorsionar la exposición.`,
+          `Porque las concentraciones de contaminantes son siempre constantes a toda hora.`,
+          `Porque el instrumental no necesita calibración previa.`,
+          `Porque el turno de trabajo no modifica la emisión de contaminantes.`
+        ],
+        ans: 0,
+        exp: `Los procesos varían según carga productiva, turnos y ventilación; medir en condiciones representativas evita conclusiones engañosas.`
+      },
+      {
+        id: 20, topic: `Prevención Integral`, diff: `Avanzada`,
+        q: `¿Qué expresa la idea de que el lugar de trabajo es una «primera línea de defensa» frente a problemas ambientales?`,
+        opts: [
+          `Que controlar emisiones, residuos y sustancias peligrosas dentro de la planta previene también la contaminación externa.`,
+          `Que los problemas ambientales solo ocurren en bosques vírgenes.`,
+          `Que las normas ambientales reemplazan a las normas laborales.`,
+          `Que los residuos industriales no requieren control si salen por la puerta.`
+        ],
+        ans: 0,
+        exp: `Gran parte de la contaminación ambiental tiene origen productivo; prevenir y contener dentro del establecimiento protege simultáneamente a trabajadores y entorno.`
+      },
+
+      // --- CONFORT TÉRMICO, VENTILACIÓN Y CALIDAD DE AIRE INTERIOR (21..40) ---
+      {
+        id: 21, topic: `Ventilación Interior`, diff: `Básica`,
+        q: `En un ambiente cerrado sin temperaturas extremas mortales, ¿qué función cumple renovar el aire interior?`,
+        opts: [
+          `Aporta oxígeno, diluye contaminantes y facilita la disipación de calor corporal.`,
+          `Aumenta el ruido ambiental por encima de 100 decibeles.`,
+          `Elimina por completo la necesidad de mantener limpias las superficies.`,
+          `Convierte el aire interior en un gas inflamable.`
+        ],
+        ans: 0,
+        exp: `La ventilación renueva el aire viciado, diluye olores y contaminantes y ayuda al cuerpo a disipar calor, reduciendo fatiga y somnolencia.`
+      },
+      {
+        id: 22, topic: `Confort y Seguridad`, diff: `Intermedia`,
+        q: `¿Qué debe verificarse antes de evaluar el confort o disconfort de un puesto de trabajo?`,
+        opts: [
+          `Que no existan riesgos higiénicos graves ni incumplimientos legales sin controlar en el ambiente.`,
+          `Que todos los trabajadores usen el mismo talle de calzado.`,
+          `Que las ventanas estén pintadas de color oscuro.`,
+          `Que no haya ningún instrumento de medición disponible.`
+        ],
+        ans: 0,
+        exp: `Primero debe garantizarse la salud y el cumplimiento legal básico frente a agentes peligrosos; el confort se analiza sobre bases seguras.`
+      },
+      {
+        id: 23, topic: `Disconfort Combinado`, diff: `Intermedia`,
+        q: `¿Qué sucede cuando se suman varios factores moderadamente desfavorables (por ejemplo, aire viciado, calor leve y mala iluminación)?`,
+        opts: [
+          `Pueden generar un disconfort acumulado que incrementa la fatiga, el malestar y la probabilidad de errores.`,
+          `Se neutralizan entre sí hasta dejar el ambiente perfecto.`,
+          `Solo afectan a quienes trabajan de pie en exteriores.`,
+          `Mejoran automáticamente la concentración visual.`
+        ],
+        ans: 0,
+        exp: `Varios desvíos moderados concurrentes se potencian entre sí y producen fatiga mental o física, afectando el bienestar y la seguridad.`
+      },
+      {
+        id: 24, topic: `Temperatura de Confort`, diff: `Básica`,
+        q: `¿En qué rango aproximado suele ubicarse la temperatura operativa recomendada para confort térmico en interiores?`,
+        opts: [
+          `Entre 19 °C y 24 °C.`,
+          `Entre 5 °C y 10 °C.`,
+          `Entre 32 °C y 38 °C.`,
+          `Entre -5 °C y 2 °C.`
+        ],
+        ans: 0,
+        exp: `Un rango de referencia habitual para confort térmico en ambientes interiores templados se sitúa entre 19 °C y 24 °C, según actividad y vestimenta.`
+      },
+      {
+        id: 25, topic: `Calidad de Aire Interior`, diff: `Intermedia`,
+        q: `¿De qué factores depende la Calidad de Aire Interior (CAI) de un edificio?`,
+        opts: [
+          `De la interacción entre el aire exterior, el diseño y mantenimiento del sistema HVAC, los materiales, la humedad, las actividades y las personas.`,
+          `Únicamente de la marca del televisor de la sala de reuniones.`,
+          `Solo de la altura del techo respecto al nivel del mar.`,
+          `Exclusivamente de la cantidad de plantas decorativas sin ventilación.`
+        ],
+        ans: 0,
+        exp: `La CAI resulta de múltiples variables interactuantes: fuentes internas, materiales y humedad, ocupantes, sistemas de climatización y aire exterior.`
+      },
+      {
+        id: 26, topic: `Relevamiento Térmico`, diff: `Básica`,
+        q: `Antes de medir condiciones térmicas en un sector, ¿qué aspectos conviene relevar previamente?`,
+        opts: [
+          `Las fuentes de calor, el tiempo y frecuencia de exposición, y las características y ropa de quienes trabajan allí.`,
+          `El color del uniforme de los clientes externos.`,
+          `La cotización del dólar del día anterior.`,
+          `Únicamente la temperatura pronosticada para el mes siguiente.`
+        ],
+        ans: 0,
+        exp: `Conocer fuentes de calor, duración de exposición y vestimenta/actividad del personal orienta dónde y cómo realizar las mediciones.`
+      },
+      {
+        id: 27, topic: `Legionella y Climatización`, diff: `Intermedia`,
+        q: `¿Por qué el mantenimiento deficiente de sistemas de agua y climatización puede provocar brotes respiratorios graves como legionelosis?`,
+        opts: [
+          `Porque la bacteria Legionella puede proliferar en sistemas hídricos mal mantenidos y dispersarse en aerosoles inhalables.`,
+          `Porque el aire frío contiene virus de gripe fabricados por el compresor.`,
+          `Porque el agua clorada a 100 °C se transforma en polvo tóxico.`,
+          `Porque se transmite únicamente por contacto con el suelo seco.`
+        ],
+        ans: 0,
+        exp: `El estancamiento o mal control térmico y microbiológico en circuitos de agua y climatización favorece la multiplicación de Legionella y su inhalación vía aerosoles.`
+      },
+      {
+        id: 28, topic: `Filtración de Aire`, diff: `Básica`,
+        q: `¿Cuál es la ventaja de colocar filtros de menor eficiencia antes de un filtro de alta eficiencia (como un HEPA) en un sistema de aire?`,
+        opts: [
+          `Retienen partículas gruesas y protegen el filtro de alta eficiencia para que no se sature rápidamente.`,
+          `Reducen la eficiencia del filtro principal a menos del 10%.`,
+          `Permiten eliminar la necesidad de cambiar cualquier filtro.`,
+          `Aumentan el consumo eléctrico sin ningún beneficio.`
+        ],
+        ans: 0,
+        exp: `La filtración escalonada evita que partículas grandes obstruyan prematuramente los filtros finos o HEPA, prolongando su vida útil y desempeño.`
+      },
+      {
+        id: 29, topic: `Eficiencia HEPA`, diff: `Intermedia`,
+        q: `¿Qué nivel mínimo de retención de partículas suele caracterizar a un filtro HEPA estándar?`,
+        opts: [
+          `Alrededor del 99,97% para partículas del tamaño crítico especificado.`,
+          `Cerca del 45% de las partículas suspendidas.`,
+          `Menos del 20% en ambientes secos.`,
+          `Exactamente el 50% en cualquier condición.`
+        ],
+        ans: 0,
+        exp: `Los filtros HEPA están diseñados para alcanzar al menos un 99,97% de eficiencia en la retención de partículas finas en el tamaño de máxima penetración.`
+      },
+      {
+        id: 30, topic: `Limpieza de Conductos`, diff: `Básica`,
+        q: `¿Cuándo es más conveniente realizar la limpieza mecánica o por aspiración de conductos de aire?`,
+        opts: [
+          `Fuera del horario laboral, cuando no hay trabajadores expuestos al polvo o bioaerosoles removidos.`,
+          `En plena hora pico con todas las oficinas ocupadas.`,
+          `Mientras el sistema está soplando aire a máxima velocidad hacia las caras del personal.`,
+          `Nunca deben limpiarse una vez instalados.`
+        ],
+        ans: 0,
+        exp: `Al remover polvo acumulado y microorganismos de los conductos se liberan partículas al aire; hacerlo sin personal presente evita exposiciones innecesarias.`
+      },
+      {
+        id: 31, topic: `Percepción Olfativa`, diff: `Básica`,
+        q: `¿Qué dos sentidos participan principalmente en la percepción inmediata de la calidad del aire al entrar a un recinto?`,
+        opts: [
+          `El olfato (olores) y la sensibilidad química/irritativa (como el nervio trigémino).`,
+          `El sentido del gusto en la lengua y la visión periférica.`,
+          `El equilibrio del oído interno y el tacto en las plantas de los pies.`,
+          `Ningún sentido humano percibe la calidad del aire.`
+        ],
+        ans: 0,
+        exp: `Al ingresar desde el exterior, las señales olfativas y de irritación química (trigeminal) permiten detectar olores o irritantes en el aire interior.`
+      },
+      {
+        id: 32, topic: `Unidad Olf`, diff: `Avanzada`,
+        q: `En calidad de aire interior, ¿qué representa conceptualmente la unidad «olf»?`,
+        opts: [
+          `La tasa de emisión de bioefluentes olorosos de una persona estándar en condiciones de referencia.`,
+          `La presión sonora en decibeles de un ventilador.`,
+          `La temperatura de rocío del aire exterior.`,
+          `La resistencia eléctrica de un cable calefactor.`
+        ],
+        ans: 0,
+        exp: `El «olf» cuantifica la emisión de contaminantes/olores generada por un ocupante adulto estándar de referencia, sirviendo para estimar caudales de ventilación.`
+      },
+      {
+        id: 33, topic: `Aromatizantes en Interiores`, diff: `Básica`,
+        q: `¿Por qué usar aromatizantes en aerosol para tapar malos olores no resuelve un problema de aire interior?`,
+        opts: [
+          `Porque no elimina el contaminante original y además suma compuestos orgánicos volátiles al aire.`,
+          `Porque transforma el dióxido de carbono en agua potable.`,
+          `Porque duplica el caudal de aire fresco exterior.`,
+          `Porque esteriliza todas las superficies del edificio.`
+        ],
+        ans: 0,
+        exp: `Enmascarar un olor no remueve la fuente ni ventila el recinto; al contrario, añade compuestos químicos volátiles al aire interior.`
+      },
+      {
+        id: 34, topic: `Agua en Climatización`, diff: `Intermedia`,
+        q: `En sistemas de climatización o humidificación que usan agua, ¿qué se busca controlar con el tratamiento adecuado?`,
+        opts: [
+          `Incrustaciones, corrosión, desarrollo microbiano y sólidos disueltos o en suspensión.`,
+          `Únicamente el color azulado del agua en el tanque.`,
+          `Que el agua se evapore por completo en cinco minutos.`,
+          `Que el sistema no necesite purgas ni revisiones.`
+        ],
+        ans: 0,
+        exp: `El tratamiento de agua previene incrustaciones y corrosión, limita microorganismos y controla sólidos para mantener la eficiencia y la higiene.`
+      },
+      {
+        id: 35, topic: `Contaminación Cruzada`, diff: `Intermedia`,
+        q: `¿Qué medida ayuda a evitar que aire contaminado ingrese desde zonas sucias o técnicas hacia áreas limpias?`,
+        opts: [
+          `Mantener presiones diferenciales adecuadas (presión positiva en áreas limpias), barreras físicas y mantenimiento.`,
+          `Abrir puertas de comunicación directa entre depósitos químicos y salas limpias.`,
+          `Apagar los filtros durante las horas de mayor actividad.`,
+          `Recircular el 100% del aire de zonas contaminadas sin filtrar.`
+        ],
+        ans: 0,
+        exp: `La presurización positiva, las barreras físicas y el mantenimiento preventivo limitan el paso de aire contaminado hacia espacios protegidos.`
+      },
+      {
+        id: 36, topic: `Aire y Rendimiento`, diff: `Básica`,
+        q: `¿Cómo puede afectar una mala calidad del aire interior a quienes trabajan en oficinas o espacios cerrados?`,
+        opts: [
+          `Puede provocar dolor de cabeza, irritación, cansancio y menor rendimiento cognitivo.`,
+          `Mejora siempre la agudeza visual y elimina el cansancio.`,
+          `Solo afecta a quienes realizan tareas pesadas al aire libre.`,
+          `No tiene relación con síntomas de malestar ambiental.`
+        ],
+        ans: 0,
+        exp: `El aire viciado o cargado de contaminantes o COVs favorece molestias como cefalea, irritación ocular o respiratoria, fatiga y caída del rendimiento.`
+      },
+      {
+        id: 37, topic: `Humedad Interior`, diff: `Básica`,
+        q: `¿Qué problema suele favorecer un exceso persistente de humedad en ambientes interiores?`,
+        opts: [
+          `La condensación y el crecimiento de mohos y microorganismos.`,
+          `La oxidación cero en todos los metales sin protección.`,
+          `La desaparición instantánea del polvo atmosférico.`,
+          `La reducción de la temperatura por debajo de -20 °C.`
+        ],
+        ans: 0,
+        exp: `La humedad excesiva favorece condensaciones y proliferación de hongos y bacterias, deteriorando tanto la estructura como la calidad del aire.`
+      },
+      {
+        id: 38, topic: `Batería de Enfriamiento`, diff: `Intermedia`,
+        q: `¿Por qué conviene ubicar los filtros de aire antes de los serpentines o baterías de enfriamiento?`,
+        opts: [
+          `Para evitar que polvo y materia orgánica se depositen sobre superficies húmedas y generen suciedad o biopelículas.`,
+          `Para que el aire llegue sin filtrar a los ocupantes.`,
+          `Porque el filtro no funciona si el aire está frío.`,
+          `Para impedir el drenaje normal del condensado.`
+        ],
+        ans: 0,
+        exp: `Proteger los serpentines de enfriamiento con filtración previa evita acumulaciones de polvo sobre superficies húmedas donde proliferan microorganismos.`
+      },
+      {
+        id: 39, topic: `Caudal de Ventilación`, diff: `Básica`,
+        q: `¿De qué depende principalmente el caudal de aire exterior necesario en un recinto ocupado?`,
+        opts: [
+          `De la cantidad de personas, su actividad y las fuentes contaminantes presentes en el espacio.`,
+          `Únicamente de la cantidad de sillas apiladas en el pasillo.`,
+          `Del número de pisos que tenga el edificio vecino.`,
+          `No depende de la ocupación del lugar.`
+        ],
+        ans: 0,
+        exp: `El caudal de ventilación debe responder al número de ocupantes, la actividad desarrollada y las emisiones internas de contaminantes.`
+      },
+      {
+        id: 40, topic: `Ambiente Interior`, diff: `Avanzada`,
+        q: `¿Cuál es el enfoque más sólido para sostener una buena calidad de aire interior a lo largo del tiempo?`,
+        opts: [
+          `Combinar diseño adecuado, renovación de aire, filtración mantenida y control de fuentes contaminantes.`,
+          `Confiar únicamente en abrir una rendija una vez al mes.`,
+          `Reemplazar las mediciones por suposiciones informales.`,
+          `Priorizar la estética visual por sobre la ventilación y el mantenimiento.`
+        ],
+        ans: 0,
+        exp: `La calidad del aire interior se sostiene controlando fuentes, asegurando renovación y filtración y cumpliendo planes periódicos de mantenimiento.`
+      },
+
+      // --- CALEFACCIÓN, CONFORT EN OFICINAS Y CALDERAS (41..60) ---
+      {
+        id: 41, topic: `Confort Térmico en Oficinas`, diff: `Básica`,
+        q: `En criterios internacionales de confort térmico para ambientes de oficina, ¿qué porcentaje mínimo de ocupantes suele tomarse como referencia de sensación térmica neutra?`,
+        opts: [
+          `Al menos el 80% de los ocupantes.`,
+          `Exactamente el 15% de los ocupantes.`,
+          `El 100% sin ninguna excepción individual.`,
+          `Menos del 5% de quienes asisten.`
+        ],
+        ans: 0,
+        exp: `Debido a la variabilidad individual, el estándar habitual busca condiciones en las que al menos el 80% de las personas experimente sensación térmica neutra.`
+      },
+      {
+        id: 42, topic: `Variables del Balance Térmico`, diff: `Intermedia`,
+        q: `¿Qué variables influyen en el intercambio térmico de una persona en un espacio calefaccionado?`,
+        opts: [
+          `Temperatura del aire, temperatura radiante media, humedad, velocidad del aire, vestimenta y nivel de actividad.`,
+          `Únicamente la temperatura marcada por el termostato de pared.`,
+          `Solo la presión atmosférica exterior y la hora del día.`,
+          `Exclusivamente el color de las cortinas.`
+        ],
+        ans: 0,
+        exp: `El intercambio térmico depende de cuatro variables ambientales (aire, radiación, humedad, velocidad del aire) y dos personales (ropa y actividad física).`
+      },
+      {
+        id: 43, topic: `Disconfort Localizado`, diff: `Intermedia`,
+        q: `¿Qué es una asimetría radiante o corriente de aire localizada en una oficina calefaccionada?`,
+        opts: [
+          `Una diferencia térmica puntual (como una ventana fría o un chorro de aire) que causa molestia local aunque el promedio parezca aceptable.`,
+          `Un defecto exclusivo de los equipos de soldadura eléctrica.`,
+          `Una medida de seguridad obligatoria para ahorrar energía.`,
+          `Un fenómeno que solo ocurre a 50 °C bajo cero.`
+        ],
+        ans: 0,
+        exp: `Las asimetrías radiantes y corrientes locales generan disconfort en zonas del cuerpo (cabeza, pies, espalda) pese a que el promedio general del ambiente esté dentro de rango.`
+      },
+      {
+        id: 44, topic: `Entorno de Oficina`, diff: `Básica`,
+        q: `Además de la temperatura, ¿qué otros factores físicos conviene cuidar para evitar fatiga en puestos de oficina?`,
+        opts: [
+          `Calidad del aire y ventilación, iluminación y nivel sonoro.`,
+          `Presión de vapor de calderas industriales de 100 bar.`,
+          `Radiación ionizante de fuentes médicas.`,
+          `Vibraciones de maquinaria pesada de cantera.`
+        ],
+        ans: 0,
+        exp: `En oficinas y espacios interiores, el confort y la prevención de fatiga requieren cuidar conjuntamente temperatura, aire, iluminación y acústica.`
+      },
+      {
+        id: 45, topic: `Confort vs Carga Térmica`, diff: `Básica`,
+        q: `¿En qué se diferencia evaluar confort térmico en una oficina frente a evaluar carga térmica en una fundición?`,
+        opts: [
+          `En confort se busca bienestar y rendimiento sin malestar; en carga térmica se previene el estrés fisiológico severo por calor o frío.`,
+          `En ambos casos se aplican exactamente los mismos cálculos de oficina sin cambios.`,
+          `La carga térmica extrema solo mide la comodidad del asiento.`,
+          `El confort térmico evalúa riesgo mortal por golpe de calor en tareas ligeras.`
+        ],
+        ans: 0,
+        exp: `El análisis de confort apunta al bienestar y desempeño en ambientes moderados, mientras que la carga térmica evalúa sobrecarga fisiológica ante ambientes térmicos exigentes.`
+      },
+      {
+        id: 46, topic: `Definición de Caldera`, diff: `Básica`,
+        q: `¿Qué es una caldera en términos técnicos?`,
+        opts: [
+          `Un aparato a presión donde el calor de una fuente energética se transfiere a un fluido (líquido o vapor) para su aprovechamiento térmico.`,
+          `Un ventilador centrífugo usado para extraer humo de cocina.`,
+          `Un tanque abierto sin presión para guardar agua de lluvia.`,
+          `Un instrumento óptico para medir lux.`
+        ],
+        ans: 0,
+        exp: `Una caldera es un recipiente a presión que transforma energía calorífica en energía utilizable mediante un fluido portador en fase líquida o vapor.`
+      },
+      {
+        id: 47, topic: `Fluidos en Calderas`, diff: `Intermedia`,
+        q: `¿Cuáles son fluidos habituales de transporte térmico en sistemas de calefacción y calderas industriales?`,
+        opts: [
+          `Agua caliente, agua sobrecalentada, vapor de agua y aceite o fluido térmico.`,
+          `Mercurio líquido, gasolina y oxígeno puro.`,
+          `Amoníaco licuado a -80 °C exclusivamente.`,
+          `Nitrógeno sólido y helio.`
+        ],
+        ans: 0,
+        exp: `Los sistemas térmicos y calderas emplean habitualmente agua caliente, agua sobrecalentada, vapor de agua o fluidos térmicos (aceites minerales o sintéticos).`
+      },
+      {
+        id: 48, topic: `Vapor a Alta Temperatura`, diff: `Intermedia`,
+        q: `¿Qué ocurre al intentar alcanzar temperaturas muy elevadas (como 300 °C) usando únicamente vapor de agua?`,
+        opts: [
+          `Se requieren presiones muy altas (superiores a 85 bar), elevando exigencias constructivas y el riesgo de explosión.`,
+          `La presión baja por debajo del vacío absoluto.`,
+          `El agua deja de necesitar recipientes resistentes a la presión.`,
+          `Se vuelve un proceso sin ningún riesgo energético.`
+        ],
+        ans: 0,
+        exp: `Para alcanzar 300 °C con vapor saturado se superan los 85 bar de presión, lo que implica mayores espesores, controles estrictos y alta energía liberable ante fallos.`
+      },
+      {
+        id: 49, topic: `Fluido Térmico`, diff: `Intermedia`,
+        q: `¿Qué ventaja operativa ofrece un fluido térmico frente al vapor cuando se necesitan altas temperaturas (superiores a 300 °C)?`,
+        opts: [
+          `Permite trabajar a temperaturas elevadas con presiones bajas (del orden de unos pocos bar), evitando presiones extremas de vapor.`,
+          `Funciona sin necesidad de bombas ni circuitos cerrados.`,
+          `Congela a 120 °C para enfriar calderas.`,
+          `Elimina cualquier necesidad de mantenimiento preventivo.`
+        ],
+        ans: 0,
+        exp: `Los fluidos térmicos alcanzan altas temperaturas operando a baja presión, reduciendo las exigencias de presión asociadas al vapor a alta temperatura.`
+      },
+      {
+        id: 50, topic: `Riesgos del Foguista`, diff: `Básica`,
+        q: `¿A qué riesgos puede estar expuesto quien opera o atiende una sala de calderas?`,
+        opts: [
+          `Calor radiante, ruido, gases de combustión (como monóxido de carbono), presión y superficies calientes.`,
+          `Únicamente a riesgos ergonómicos por usar mouse de computadora.`,
+          `A ningún riesgo físico ni químico si la puerta está cerrada.`,
+          `Solo a descargas de baja tensión de 12 voltios.`
+        ],
+        ans: 0,
+        exp: `La operación de calderas involucra calor radiante, ruido, productos de combustión, presión y riesgos mecánicos o térmicos que requieren prevención y capacitación.`
+      },
+      {
+        id: 51, topic: `Incrustaciones en Calderas`, diff: `Básica`,
+        q: `¿Qué efecto negativo producen las incrustaciones minerales («sarro») en las superficies de intercambio de una caldera?`,
+        opts: [
+          `Actúan como aislante térmico, dificultan la transferencia de calor y favorecen el sobrecalentamiento del metal.`,
+          `Mejoran la conducción del calor y reducen el consumo de combustible.`,
+          `Limpian automáticamente los tubos internos.`,
+          `Disminuyen la temperatura de la llama.`
+        ],
+        ans: 0,
+        exp: `Las incrustaciones impiden disipar bien el calor hacia el agua, elevando la temperatura de la pared metálica y favoreciendo deformaciones o roturas.`
+      },
+      {
+        id: 52, topic: `Corrosión en Calderas`, diff: `Intermedia`,
+        q: `¿Por qué es necesario controlar el pH, el oxígeno disuelto y las purgas en el agua de calderas?`,
+        opts: [
+          `Para prevenir corrosión, incrustaciones y arrastre de sales o espumas en el sistema.`,
+          `Para que el agua cambie de color cada hora.`,
+          `Porque el agua sin tratar nunca corroe el acero.`,
+          `Para evitar medir la temperatura del sistema.`
+        ],
+        ans: 0,
+        exp: `El control químico del agua, la desgasificación/control de oxígeno y las purgas evitan corrosión, depósitos y arrastres que dañan equipos y tuberías.`
+      },
+      {
+        id: 53, topic: `Seguridad en Calderas`, diff: `Básica`,
+        q: `¿Qué medida básica es indispensable antes de habilitar a una persona para operar una caldera?`,
+        opts: [
+          `Capacitación y adiestramiento previo específico, además de instrucciones claras y visibles.`,
+          `Entregarle la llave sin explicación previa.`,
+          `Dejar que aprenda por ensayo y error con alta presión.`,
+          `Ocultar los esquemas y válvulas de seguridad.`
+        ],
+        ans: 0,
+        exp: `Operar calderas sin capacitación previa y sin conocer procedimientos, controles y dispositivos de seguridad es una práctica insegura de alto riesgo.`
+      },
+      {
+        id: 54, topic: `Espacio Libre en Calderas`, diff: `Avanzada`,
+        q: `En normativas de seguridad de calderas y recipientes a presión, ¿por qué se exige mantener espacio libre alrededor de los equipos?`,
+        opts: [
+          `Para facilitar la circulación segura, el acceso a mandos y válvulas, el mantenimiento y la evacuación.`,
+          `Para apilar materiales combustibles contra la caldera.`,
+          `Para bloquear la visibilidad de los manómetros.`,
+          `Para impedir el paso de técnicos de inspección.`
+        ],
+        ans: 0,
+        exp: `Contar con pasillos y espacios libres despejados alrededor de calderas permite operar, inspeccionar, mantener y actuar con seguridad.`
+      },
+      {
+        id: 55, topic: `Protección en Cubas`, diff: `Intermedia`,
+        q: `¿Qué finalidad tienen los resguardos, bordes de altura adecuada o barandas en cubas o depósitos abiertos con líquidos calientes o peligrosos?`,
+        opts: [
+          `Prevenir caídas accidentales del personal hacia el interior del recipiente.`,
+          `Aumentar la evaporación del líquido hacia el techo.`,
+          `Facilitar que se apoyen objetos pesados sobre el borde.`,
+          `Sustituir la ventilación del local.`
+        ],
+        ans: 0,
+        exp: `Las barandas o bordes de altura reglamentaria actúan como barrera física contra caídas en depósitos abiertos o fosos.`
+      },
+      {
+        id: 56, topic: `Combustión y Ventilación`, diff: `Básica`,
+        q: `¿Qué riesgo químico crítico aparece en una combustión incompleta por falta de aire o mal ajuste del quemador?`,
+        opts: [
+          `La generación de monóxido de carbono (CO), un gas tóxico incoloro e inodoro.`,
+          `La liberación de oxígeno puro inofensivo.`,
+          `La formación de hielo seco en el quemador.`,
+          `La reducción de todos los gases de escape a cero.`
+        ],
+        ans: 0,
+        exp: `La combustión deficiente produce monóxido de carbono (CO), altamente peligroso por su toxicidad y por no advertirse fácilmente por los sentidos.`
+      },
+      {
+        id: 57, topic: `Purga de Calderas`, diff: `Intermedia`,
+        q: `¿Para qué se realizan purgas periódicas o continuas en una caldera de vapor o agua?`,
+        opts: [
+          `Para controlar la concentración de sólidos disueltos y lodos acumulados en el agua.`,
+          `Para vaciar por completo la presión atmosférica del edificio.`,
+          `Para reemplazar el tratamiento químico del agua.`,
+          `Para enfriar el aire de las oficinas administrativas.`
+        ],
+        ans: 0,
+        exp: `Las purgas evitan que se concentren sales y lodos en el agua de la caldera, reduciendo incrustaciones y arrastres.`
+      },
+      {
+        id: 58, topic: `Oxidación de Fluidos Térmicos`, diff: `Avanzada`,
+        q: `¿Qué ocurre si ingresa aire de forma prolongada en un circuito cerrado de aceite o fluido térmico caliente?`,
+        opts: [
+          `Favorece la oxidación del fluido, acorta su vida útil y puede generar lodos o depósitos.`,
+          `Duplica la vida útil del aceite térmico sin alterar sus propiedades.`,
+          `Convierte el aceite en agua potable.`,
+          `Elimina la necesidad de controlar la temperatura.`
+        ],
+        ans: 0,
+        exp: `El contacto con aire a altas temperaturas oxida los fluidos térmicos, degradando su transferencia de calor y formando productos de oxidación.`
+      },
+      {
+        id: 59, topic: `Superficies Calientes`, diff: `Básica`,
+        q: `¿Cómo se previene el contacto accidental con cañerías o superficies calientes de un sistema de calefacción?`,
+        opts: [
+          `Mediante aislación térmica, resguardos o señalización y ubicación segura.`,
+          `Pintándolas con pintura inflamable.`,
+          `Retirando todos los aislantes para disipar calor hacia el pasillo.`,
+          `No hay forma de prevenir el contacto accidental.`
+        ],
+        ans: 0,
+        exp: `La aislación térmica y los resguardos protegen de quemaduras por contacto y reducen pérdidas térmicas y calor radiante innecesario.`
+      },
+      {
+        id: 60, topic: `Control de Calderas`, diff: `Básica`,
+        q: `¿Por qué los dispositivos de seguridad y control de una caldera deben revisarse periódicamente?`,
+        opts: [
+          `Para asegurar que respondan de manera confiable ante sobrepresiones, fallos de llama o niveles anormales.`,
+          `Porque los sensores dejan de funcionar el primer día de uso.`,
+          `Para modificar su calibración al azar sin registro.`,
+          `Solo para cumplir con un trámite estético.`
+        ],
+        ans: 0,
+        exp: `La verificación periódica de controles, niveles, válvulas de seguridad y enclavamientos garantiza su funcionamiento ante condiciones anormales.`
+      },
+
+      // --- SUSTANCIAS PELIGROSAS, SGA, TRANSPORTE Y DERRAMES (61..80) ---
+      {
+        id: 61, topic: `Derecho a Saber`, diff: `Básica`,
+        q: `En seguridad química laboral, ¿qué implica el «derecho a saber» de los trabajadores?`,
+        opts: [
+          `Acceder a información clara sobre los peligros de las sustancias que manipulan y las medidas preventivas correspondientes.`,
+          `Conocer únicamente el precio de compra del bidón.`,
+          `Poder manipular sustancias desconocidas sin etiqueta ni ficha.`,
+          `Que la información de seguridad sea secreta para el personal.`
+        ],
+        ans: 0,
+        exp: `Los trabajadores tienen derecho a conocer los peligros químicos de su puesto, cómo prevenir daños y qué hacer ante emergencias.`
+      },
+      {
+        id: 62, topic: `Fichas de Datos de Seguridad`, diff: `Básica`,
+        q: `¿Qué documento técnico brinda información detallada sobre peligros, manipulación, almacenamiento, primeros auxilios y emergencias de un producto químico?`,
+        opts: [
+          `La Ficha de Datos de Seguridad (FDS).`,
+          `El recibo de sueldo mensual.`,
+          `El plano catastral del barrio.`,
+          `El manual del televisor institucional.`
+        ],
+        ans: 0,
+        exp: `La Ficha de Datos de Seguridad (FDS) reúne en secciones estandarizadas los datos esenciales de peligro y control de sustancias y mezclas.`
+      },
+      {
+        id: 63, topic: `Ciclo de Vida Químico`, diff: `Intermedia`,
+        q: `¿Qué abarca el enfoque de seguridad química «de la cuna a la tumba»?`,
+        opts: [
+          `Desde la producción y manipulación hasta el almacenamiento, transporte y tratamiento o disposición final del residuo.`,
+          `Únicamente el momento en que se abre el envase por primera vez.`,
+          `Solo el traslado en camión sin importar el almacenamiento ni el residuo.`,
+          `Exclusivamente el etiquetado en góndola.`
+        ],
+        ans: 0,
+        exp: `Gestionar sustancias peligrosas de la cuna a la tumba significa controlar todo su ciclo de vida, incluyendo los residuos que generan.`
+      },
+      {
+        id: 64, topic: `Exposición Difusa`, diff: `Avanzada`,
+        q: `¿A qué se refiere el concepto de «vertido o exposición difusa» de sustancias químicas?`,
+        opts: [
+          `A liberaciones o exposiciones dispersas, a menudo a bajas concentraciones y en mezclas, a lo largo de distintas etapas y usos.`,
+          `A un único derrame contenido dentro de un tambor cerrado.`,
+          `A la ausencia total de sustancias químicas en el ambiente.`,
+          `A una medición instantánea de un solo segundo.`
+        ],
+        ans: 0,
+        exp: `Las emisiones y exposiciones difusas ocurren en múltiples etapas y pueden involucrar mezclas de sustancias persistentes o acumulativas.`
+      },
+      {
+        id: 65, topic: `Latencia en Tóxicos`, diff: `Intermedia`,
+        q: `¿Por qué algunas enfermedades profesionales de origen químico (como ciertos cánceres laborales) son difíciles de detectar a tiempo?`,
+        opts: [
+          `Porque pueden tener largos períodos de latencia, manifestándose años después de la exposición.`,
+          `Porque aparecen en cinco minutos y desaparecen al día siguiente.`,
+          `Porque nunca afectan a quienes trabajan con sustancias químicas.`,
+          `Porque solo ocurren en personas que no trabajan.`
+        ],
+        ans: 0,
+        exp: `Los largos períodos de latencia (a veces de años o décadas) dificultan vincular el daño con exposiciones pasadas y generan subregistro.`
+      },
+      {
+        id: 66, topic: `Transporte de Cargas Peligrosas`, diff: `Intermedia`,
+        q: `Al transportar mercancías peligrosas por carretera, ¿qué práctica es obligatoria respecto a la carga y los bultos?`,
+        opts: [
+          `Asegurar una estiba firme, respetar separaciones de incompatibilidad y no abrir bultos durante el traslado.`,
+          `Permitir que las cajas rueden libres dentro del vehículo.`,
+          `Abrir los envases en la ruta para ventilarlos.`,
+          `Mezclar sustancias incompatibles sin separación.`
+        ],
+        ans: 0,
+        exp: `La carga peligrosa debe ir bien estibada, separada según compatibilidad y con los bultos cerrados durante el transporte para evitar fugas o reacciones.`
+      },
+      {
+        id: 67, topic: `Cadena de Responsabilidad`, diff: `Intermedia`,
+        q: `En el transporte de sustancias peligrosas, ¿cómo se distribuye la responsabilidad preventiva?`,
+        opts: [
+          `Involucra a toda la cadena: quien expide la carga, quien la transporta y quien la recibe.`,
+          `Recae únicamente en el vendedor de neumáticos.`,
+          `No existe responsabilidad legal en el traslado terrestre.`,
+          `Corresponde exclusivamente al peatón que cruza la calle.`
+        ],
+        ans: 0,
+        exp: `Expedidor, transportista y destinatario tienen obligaciones específicas dentro de la cadena de transporte seguro de mercancías peligrosas.`
+      },
+      {
+        id: 68, topic: `Grupos Vulnerables`, diff: `Básica`,
+        q: `¿Por qué no basta con pensar solo en un «trabajador adulto promedio» al evaluar riesgos químicos?`,
+        opts: [
+          `Porque existen grupos con mayor sensibilidad o vulnerabilidad, como personas gestantes, jóvenes o adultos mayores.`,
+          `Porque todos los cuerpos reaccionan exactamente igual ante cualquier tóxico.`,
+          `Porque los valores límite ya contemplan cualquier condición individual.`,
+          `Porque las sustancias químicas no atraviesan barreras biológicas.`
+        ],
+        ans: 0,
+        exp: `La susceptibilidad frente a sustancias químicas varía según edad, estado fisiológico (como embarazo) y condiciones individuales de salud.`
+      },
+      {
+        id: 69, topic: `Jerarquía de Control Químico`, diff: `Básica`,
+        q: `En la jerarquía de control de riesgos químicos, ¿cuál de estas opciones se ubica por encima del uso de equipo de protección personal?`,
+        opts: [
+          `Sustituir la sustancia por otra menos peligrosa o aplicar controles de ingeniería como ventilación extractiva.`,
+          `Usar guantes sin revisar la ventilación ni la posibilidad de sustituir.`,
+          `Aumentar el ritmo de trabajo sin cambios técnicos.`,
+          `Ignorar la ficha de seguridad.`
+        ],
+        ans: 0,
+        exp: `Sustituir sustancias peligrosas y aplicar controles de ingeniería (encerramiento, extracción localizada) reducen el peligro antes de recurrir al EPP.`
+      },
+      {
+        id: 70, topic: `Muestreo en Zona Respiratoria`, diff: `Intermedia`,
+        q: `¿Dónde se coloca habitualmente el captador de un muestreo personal de contaminantes en el aire para evaluar la inhalación del trabajador?`,
+        opts: [
+          `En la zona respiratoria, cerca de nariz y boca, durante una jornada representativa.`,
+          `En el piso del baño a veinte metros del puesto.`,
+          `En el techo exterior del galpón.`,
+          `Dentro de un cajón cerrado.`
+        ],
+        ans: 0,
+        exp: `El muestreo en zona respiratoria mide el aire que efectivamente inhala el trabajador durante su tarea real.`
+      },
+      {
+        id: 71, topic: `Monitoreo Biológico`, diff: `Intermedia`,
+        q: `¿Qué aporta el monitoreo biológico (como análisis de metabolitos en orina o sangre) frente a la medición ambiental del aire?`,
+        opts: [
+          `Permite evaluar la dosis interna absorbida por el organismo considerando todas las vías de ingreso.`,
+          `Mide la velocidad del viento en el patio.`,
+          `Reemplaza por completo el control de las emisiones en el aire.`,
+          `Solo sirve para medir la dureza del agua.`
+        ],
+        ans: 0,
+        exp: `El monitoreo biológico refleja la absorción interna real (por inhalación, vía dérmica o ingestión) y la respuesta del organismo.`
+      },
+      {
+        id: 72, topic: `Seguridad Intrínseca`, diff: `Avanzada`,
+        q: `¿Qué busca el principio de seguridad intrínseca en el diseño de instalaciones con sustancias peligrosas?`,
+        opts: [
+          `Reducir o eliminar peligros desde el diseño (por ejemplo, menores inventarios, menos juntas/bridas propensas a fugas o distancias seguras).`,
+          `Agregar más puntos de fuga para probar las alarmas.`,
+          `Depender solo de reparaciones improvisadas.`,
+          `Aumentar al máximo las cantidades almacenadas.`
+        ],
+        ans: 0,
+        exp: `La seguridad intrínseca interviene en el diseño del proceso o instalación para disminuir el peligro inherente antes de añadir barreras correctivas.`
+      },
+      {
+        id: 73, topic: `Almacenamiento Químico`, diff: `Básica`,
+        q: `¿Qué característica constructiva es clave en un depósito de líquidos químicos peligrosos?`,
+        opts: [
+          `Contar con piso impermeable y contención (como muretes o cubetos) sin desagüe directo a pluviales o cloacas.`,
+          `Tener rejillas abiertas conectadas al desagüe pluvial de la calle.`,
+          `Almacenar todo mezclado sin separar incompatibilidades.`,
+          `Carecer de ventilación y contención de derrames.`
+        ],
+        ans: 0,
+        exp: `Un depósito seguro debe contener posibles derrames mediante pisos impermeables y sistemas de contención, evitando que alcancen desagües o napas.`
+      },
+      {
+        id: 74, topic: `Derrames y Absorbentes`, diff: `Intermedia`,
+        q: `¿Por qué es peligroso usar aserrín común como absorbente ante un derrame de sustancias oxidantes o inflamables?`,
+        opts: [
+          `Porque el material orgánico puede reaccionar violentamente o favorecer la ignición y el incendio.`,
+          `Porque absorbe el 100% sin dejar ningún residuo.`,
+          `Porque vuelve ininflamable a cualquier solvente.`,
+          `Porque neutraliza ácidos concentrados al instante.`
+        ],
+        ans: 0,
+        exp: `El aserrín es combustible y puede reaccionar con oxidantes fuertes; ante derrames químicos deben emplearse absorbentes inertes compatibles.`
+      },
+      {
+        id: 75, topic: `Derrames en Agua`, diff: `Intermedia`,
+        q: `¿Qué elementos se utilizan habitualmente para contener y recuperar líquidos flotantes (como hidrocarburos) en agua?`,
+        opts: [
+          `Barreras flotantes para cercar el vertido y desnatadores («skimmers») para recogerlo.`,
+          `Ventiladores de techo y escobas de goma.`,
+          `Bombas de aire para hundir más rápido el aceite.`,
+          `No existe ningún método de contención en agua.`
+        ],
+        ans: 0,
+        exp: `Las barreras flotantes delimitan y contienen la mancha superficial, mientras los desnatadores permiten recuperar el producto flotante.`
+      },
+      {
+        id: 76, topic: `Sistema Globalmente Armonizado`, diff: `Básica`,
+        q: `¿Cuál es el propósito central del Sistema Globalmente Armonizado (SGA) de clasificación y etiquetado de productos químicos?`,
+        opts: [
+          `Unificar criterios internacionales para comunicar de forma clara y coherente los peligros físicos, para la salud y para el ambiente.`,
+          `Crear un código secreto distinto en cada fábrica.`,
+          `Eliminar las etiquetas de los envases químicos.`,
+          `Clasificar productos según el color del camión.`
+        ],
+        ans: 0,
+        exp: `El SGA armoniza la clasificación de peligros y el formato de etiquetas y fichas de seguridad para facilitar su comprensión en todo el mundo.`
+      },
+      {
+        id: 77, topic: `Etiqueta SGA`, diff: `Básica`,
+        q: `¿Qué elementos forman parte de una etiqueta conforme al SGA?`,
+        opts: [
+          `Identificación del producto y proveedor, pictogramas, palabra de advertencia («Peligro» o «Atención»), indicaciones H y consejos P.`,
+          `Solo el código de barras del supermercado.`,
+          `Únicamente el nombre comercial sin indicar peligros.`,
+          `Una fotografía del paisaje local.`
+        ],
+        ans: 0,
+        exp: `La etiqueta SGA reúne identificación, pictogramas en rombo, palabra de advertencia, indicaciones de peligro (frases H) y consejos de prudencia (frases P).`
+      },
+      {
+        id: 78, topic: `Toxicidad en Órganos Diana`, diff: `Avanzada`,
+        q: `En el SGA, ¿a qué se refiere la toxicidad sistémica específica en órganos diana (STOT)?`,
+        opts: [
+          `A efectos tóxicos específicos sobre determinados órganos o sistemas (como hígado, riñones o sistema nervioso) tras exposición única o repetida.`,
+          `A la irritación superficial causada por una astilla de madera.`,
+          `A la resistencia mecánica de un envase plástico.`,
+          `A la velocidad de evaporación del agua.`
+        ],
+        ans: 0,
+        exp: `STOT identifica la toxicidad dirigida hacia órganos o sistemas concretos, distinguiendo exposiciones únicas y repetidas.`
+      },
+      {
+        id: 79, topic: `Accidente de Seveso`, diff: `Intermedia`,
+        q: `¿Qué relevancia histórica tuvo el accidente químico de Seveso (Italia, 1976) en la regulación de riesgos industriales?`,
+        opts: [
+          `Impulsó normativas más estrictas para prevenir y controlar accidentes mayores con sustancias peligrosas y su impacto ambiental.`,
+          `Demostró que las fugas de dioxinas no requieren planes de emergencia.`,
+          `Eliminó las evaluaciones de riesgo en plantas químicas.`,
+          `Se debió exclusivamente a un corte de luz domiciliario.`
+        ],
+        ans: 0,
+        exp: `La liberación de dioxina en Seveso marcó un punto de inflexión para exigir prevención de accidentes graves, información y control territorial.`
+      },
+      {
+        id: 80, topic: `Caso Minamata`, diff: `Intermedia`,
+        q: `¿Qué problema grave ilustró el episodio de la Bahía de Minamata?`,
+        opts: [
+          `La bioacumulación de mercurio/metilmercurio en la cadena alimentaria acuática y sus severos efectos neurológicos en la población.`,
+          `La contaminación sonora por aeronaves comerciales.`,
+          `La falta de calefacción en oficinas modernas.`,
+          `El desgaste de neumáticos por frenado.`
+        ],
+        ans: 0,
+        exp: `El vertido de mercurio en Minamata evidenció cómo los contaminantes persistentes se bioacumulan en organismos acuáticos y afectan gravemente la salud humana.`
+      },
+
+      // --- RUIDO EXTERIOR, GESTIÓN AMBIENTAL, EIA Y HUELLA (81..100) ---
+      {
+        id: 81, topic: `Ruido Exterior`, diff: `Básica`,
+        q: `¿En qué se enfoca la evaluación de ruido exterior o comunitario respecto a la prevención de hipoacusia en el puesto de trabajo?`,
+        opts: [
+          `En la molestia, perturbación del descanso y afectación de la calidad de vida de vecinos o entornos residenciales.`,
+          `En medir únicamente el nivel sonoro dentro de un casco insonorizado.`,
+          `En ignorar las quejas vecinales si la fuente está activa de noche.`,
+          `En aplicar los mismos criterios sin distinguir entorno ni horario.`
+        ],
+        ans: 0,
+        exp: `Mientras la higiene ocupacional protege la audición del trabajador en su puesto, el ruido exterior evalúa molestia y afección a la comunidad y al descanso.`
+      },
+      {
+        id: 82, topic: `Evaluación de Molestia Sonora`, diff: `Intermedia`,
+        q: `Al evaluar si un ruido no vinculado al tránsito vehicular resulta molesto para el vecindario, ¿qué comparación resulta central?`,
+        opts: [
+          `Comparar el nivel de la fuente (ajustado si corresponde por características como tonalidad o impulsividad) con el ruido de fondo.`,
+          `Comparar el ruido con la temperatura ambiente en grados Celsius.`,
+          `Medir solo la humedad relativa del aire.`,
+          `Sumar el ruido de todas las ciudades del país.`
+        ],
+        ans: 0,
+        exp: `La evaluación de molestia sonora contrasta el nivel de la fuente emisora —considerando penalizaciones si hay tonos o impulsos— frente al ruido de fondo existente.`
+      },
+      {
+        id: 83, topic: `Ruidos Tonales e Impulsivos`, diff: `Intermedia`,
+        q: `¿Por qué los ruidos con componentes tonales marcados o golpes impulsivos suelen resultar más molestos?`,
+        opts: [
+          `Porque llaman más la atención auditiva y generan mayor molestia que un sonido estable de igual nivel promedio.`,
+          `Porque tienen menor energía acústica y no se escuchan.`,
+          `Porque solo ocurren en el vacío.`,
+          `Porque reducen el nivel sonoro percibido.`
+        ],
+        ans: 0,
+        exp: `Los tonos puros o ruidos impulsivos incrementan la percepción de molestia, por lo que las normas suelen aplicarles un factor de corrección adicional.`
+      },
+      {
+        id: 84, topic: `Ciclo PHVA Ambiental`, diff: `Básica`,
+        q: `¿Qué significa el ciclo PHVA en los sistemas de gestión ambiental?`,
+        opts: [
+          `Planificar, Hacer, Verificar y Actuar.`,
+          `Prevenir, Hablar, Vender y Archivar.`,
+          `Proyectar, Hornear, Ventilar y Apagar.`,
+          `Pausar, Habilitar, Verificar y Anular.`
+        ],
+        ans: 0,
+        exp: `El ciclo PHVA (Planificar, Hacer, Verificar, Actuar) estructura la gestión sistemática y la mejora continua en los sistemas ambientales.`
+      },
+      {
+        id: 85, topic: `Sistemas de Gestión Ambiental`, diff: `Básica`,
+        q: `¿Qué elemento resulta indispensable dentro de un Sistema de Gestión Ambiental eficaz?`,
+        opts: [
+          `Identificar requisitos legales aplicables, controlar operaciones críticas, auditar y revisar el desempeño.`,
+          `Ignorar las leyes vigentes si el proyecto es pequeño.`,
+          `No registrar desvíos ni acciones correctivas.`,
+          `Limitar el sistema a una declaración escrita sin seguimiento.`
+        ],
+        ans: 0,
+        exp: `Un sistema de gestión ambiental requiere identificar normativa aplicable, operar bajo control, auditar resultados y actuar sobre desvíos.`
+      },
+      {
+        id: 86, topic: `Evaluación de Impacto Ambiental`, diff: `Básica`,
+        q: `¿Cuál es el momento oportuno para realizar la Evaluación de Impacto Ambiental (EIA) de un proyecto u obra?`,
+        opts: [
+          `Antes de ejecutar la obra o actividad, para prevenir, corregir o mitigar impactos significativos.`,
+          `Cinco años después de haber terminado y abandonado el proyecto.`,
+          `Solo si ocurre un desastre irreversible.`,
+          `Únicamente después de obtener el permiso final sin estudios.`
+        ],
+        ans: 0,
+        exp: `La EIA es un instrumento preventivo y previo que analiza los posibles impactos de un proyecto antes de su ejecución para orientar decisiones y mitigaciones.`
+      },
+      {
+        id: 87, topic: `Participación Pública Ambiental`, diff: `Intermedia`,
+        q: `¿Qué rol cumplen el acceso a la información ambiental y las instancias de participación ciudadana en la gestión ambiental?`,
+        opts: [
+          `Favorecen la transparencia, el control social y la toma de decisiones informadas sobre proyectos y políticas.`,
+          `Buscan impedir que la comunidad conozca los impactos de una obra.`,
+          `Reemplazan por completo los estudios técnicos.`,
+          `Solo aplican a trámites privados sin interés público.`
+        ],
+        ans: 0,
+        exp: `El acceso a la información y la participación ciudadana fortalecen la legitimidad y calidad de las decisiones ambientales.`
+      },
+      {
+        id: 88, topic: `Presupuestos Mínimos`, diff: `Intermedia`,
+        q: `¿Qué implica que una ley establezca «presupuestos mínimos» de protección ambiental?`,
+        opts: [
+          `Fija un piso común de tutela ambiental que las jurisdicciones locales pueden complementar o endurecer, pero no rebajar.`,
+          `Permite que cada municipio reduzca la protección por debajo del mínimo legal.`,
+          `Anula las atribuciones locales sin importar el territorio.`,
+          `Se aplica solo a un único barrio.`
+        ],
+        ans: 0,
+        exp: `Los presupuestos mínimos establecen un umbral uniforme de protección en todo el territorio; las normas locales pueden exigir más, nunca menos.`
+      },
+      {
+        id: 89, topic: `Concepto de Impacto Ambiental`, diff: `Intermedia`,
+        q: `¿Cómo se entiende conceptualmente el impacto ambiental de un proyecto?`,
+        opts: [
+          `Como la diferencia entre el escenario ambiental futuro con el proyecto y la evolución esperada sin el proyecto.`,
+          `Como el costo total de los materiales de construcción.`,
+          `Como la cantidad de empleados contratados.`,
+          `Como el tamaño del cartel de obra.`
+        ],
+        ans: 0,
+        exp: `El impacto ambiental compara cómo evolucionaría el ambiente con el proyecto respecto de su situación y tendencia natural sin él.`
+      },
+      {
+        id: 90, topic: `Capacidad de Acogida`, diff: `Intermedia`,
+        q: `¿A qué hace referencia la «capacidad de acogida» de un territorio frente a una actividad o proyecto?`,
+        opts: [
+          `A la aptitud o sensibilidad del entorno para recibir una actividad determinada sin deteriorarse de forma inaceptable.`,
+          `A la cantidad de estacionamientos disponibles en un shopping.`,
+          `A la resistencia de una viga de acero.`,
+          `A la población total de un continente.`
+        ],
+        ans: 0,
+        exp: `Evaluar la capacidad de acogida ayuda a ubicar actividades en sitios aptos y evitar zonas ecológicamente frágiles o incompatibles.`
+      },
+      {
+        id: 91, topic: `Dimensiones de Sustentabilidad`, diff: `Básica`,
+        q: `¿Qué dimensiones se integran en una mirada amplia de la sustentabilidad?`,
+        opts: [
+          `Ecológica, económica, social y político-institucional.`,
+          `Únicamente la rentabilidad financiera a corto plazo.`,
+          `Solo el crecimiento demográfico sin límites.`,
+          `Exclusivamente la extracción de recursos no renovables.`
+        ],
+        ans: 0,
+        exp: `La sustentabilidad articula lo ambiental y ecológico con el bienestar social, la viabilidad económica y el marco institucional y político.`
+      },
+      {
+        id: 92, topic: `Amenazas Antrópicas`, diff: `Intermedia`,
+        q: `¿En qué se diferencian las amenazas contaminantes de origen industrial de las asociadas a carencias domésticas o sanitarias?`,
+        opts: [
+          `Las industriales suelen vincularse a procesos productivos, químicos o vertidos; las sanitarias/domésticas, a falta de agua, saneamiento o vectores.`,
+          `Ambas tienen exactamente las mismas fuentes y soluciones.`,
+          `Las carencias sanitarias nunca generan riesgos biológicos.`,
+          `Las amenazas industriales no existen en zonas urbanas.`
+        ],
+        ans: 0,
+        exp: `Distinguir fuentes industriales (químicos, efluentes, residuos) de carencias domésticas/sanitarias (agua segura, cloacas, vectores) permite enfocar bien la prevención.`
+      },
+      {
+        id: 93, topic: `Producción Limpia`, diff: `Básica`,
+        q: `¿Qué propone la estrategia de Producción Limpia frente al enfoque tradicional de «fin de tubo»?`,
+        opts: [
+          `Prevenir residuos y emisiones en el origen mediante eficiencia de recursos, sustitución y mejora de procesos.`,
+          `Tratar todo recién al final de la chimenea sin modificar el proceso.`,
+          `Aumentar el desperdicio de materias primas y energía.`,
+          `Ocultar los efluentes sin medirlos.`
+        ],
+        ans: 0,
+        exp: `La Producción Limpia busca reducir contaminantes y consumos desde el origen del proceso, ahorrando insumos y disminuyendo residuos al final.`
+      },
+      {
+        id: 94, topic: `Huella Ecológica y Biocapacidad`, diff: `Intermedia`,
+        q: `¿Qué comparan en términos generales la Huella Ecológica y la Biocapacidad?`,
+        opts: [
+          `La demanda de recursos y absorción de desechos frente a la capacidad biológica regenerativa disponible.`,
+          `El peso de un camión frente al ancho de la ruta.`,
+          `La temperatura del agua frente a la presión del gas.`,
+          `El número de páginas de un informe.`
+        ],
+        ans: 0,
+        exp: `La huella ecológica mide la demanda sobre la naturaleza y la biocapacidad expresa la oferta biológica regenerativa de un territorio.`
+      },
+      {
+        id: 95, topic: `Objetivos de Desarrollo Sostenible`, diff: `Básica`,
+        q: `¿Cuántos Objetivos de Desarrollo Sostenible (ODS) integran la Agenda 2030 de Naciones Unidas?`,
+        opts: [
+          `17 objetivos.`,
+          `5 objetivos.`,
+          `50 objetivos.`,
+          `3 objetivos.`
+        ],
+        ans: 0,
+        exp: `La Agenda 2030 aprobada por la ONU en 2015 se estructura en 17 Objetivos de Desarrollo Sostenible.`
+      },
+      {
+        id: 96, topic: `Huella de Carbono`, diff: `Intermedia`,
+        q: `¿Qué miden los inventarios de Huella de Carbono de una organización?`,
+        opts: [
+          `Las emisiones de gases de efecto invernadero (directas e indirectas según alcances), expresadas habitualmente en CO2 equivalente.`,
+          `El consumo de agua potable en litros por minuto.`,
+          `El nivel sonoro en decibeles ponderados A.`,
+          `La cantidad de residuos patogénicos en kilos.`
+        ],
+        ans: 0,
+        exp: `La huella de carbono cuantifica emisiones de gases de efecto invernadero en CO2 equivalente para orientar reducciones y metas de neutralidad.`
+      },
+      {
+        id: 97, topic: `Alcances de Emisiones`, diff: `Avanzada`,
+        q: `En contabilidad de gases de efecto invernadero, ¿a qué corresponden habitualmente las emisiones de Alcance 1 y Alcance 2?`,
+        opts: [
+          `Alcance 1: emisiones directas de fuentes controladas por la organización; Alcance 2: indirectas por electricidad comprada y consumida.`,
+          `Alcance 1: viajes de turistas; Alcance 2: lluvias estacionales.`,
+          `Alcance 1: ruido exterior; Alcance 2: residuos plásticos.`,
+          `Ambos corresponden solo a compras de oficina.`
+        ],
+        ans: 0,
+        exp: `El Alcance 1 abarca emisiones directas propias (calderas, vehículos propios, procesos) y el Alcance 2 las emisiones indirectas asociadas a la energía eléctrica adquirida.`
+      },
+      {
+        id: 98, topic: `Ecoetiquetado`, diff: `Básica`,
+        q: `¿Qué busca garantizar una etiqueta ecológica creíble a lo largo del ciclo de vida de un producto?`,
+        opts: [
+          `Menor impacto ambiental en su ciclo de vida manteniendo prestaciones o calidad adecuadas.`,
+          `Que el producto sea más tóxico y descartable.`,
+          `Evitar cualquier criterio técnico o verificación.`,
+          `Que no pueda reciclarse ni reutilizarse.`
+        ],
+        ans: 0,
+        exp: `Las ecoetiquetas reconocen productos o servicios que cumplen criterios ambientales a lo largo de su ciclo de vida sin resignar funcionalidad.`
+      },
+      {
+        id: 99, topic: `Análisis de Ciclo de Vida`, diff: `Avanzada`,
+        q: `¿En qué se diferencia un Análisis de Ciclo de Vida (ACV) integral de un cálculo de huella de carbono de producto?`,
+        opts: [
+          `El ACV evalúa múltiples categorías de impacto ambiental (agua, suelo, aire, toxicidad, recursos), mientras la huella de carbono se centra en emisiones de GEI.`,
+          `El ACV solo mira el transporte en camión y nada más.`,
+          `La huella de carbono mide el ruido de la fábrica.`,
+          `No existe ninguna diferencia entre ambos conceptos.`
+        ],
+        ans: 0,
+        exp: `El ACV es multicriterio y analiza diversas categorías de impacto ambiental, mientras que la huella de carbono se enfoca específicamente en gases de efecto invernadero.`
+      },
+      {
+        id: 100, topic: `Mitigación y Compensación`, diff: `Intermedia`,
+        q: `En una estrategia climática responsable, ¿qué debe priorizarse antes de compensar emisiones?`,
+        opts: [
+          `Medir y reducir primero las emisiones de forma efectiva en los procesos y operaciones.`,
+          `Compensar en el papel sin medir ni reducir nada.`,
+          `Aumentar el consumo de combustibles fósiles.`,
+          `Omitir las fuentes principales de emisión.`
+        ],
+        ans: 0,
+        exp: `La buena práctica climática exige primero cuantificar y reducir las emisiones reales tanto como sea posible antes de recurrir a compensaciones.`
+      },
+
+      // --- MINERÍA, AGRO, BIOSEGURIDAD, RESIDUOS Y RADÓN (101..120) ---
+      {
+        id: 101, topic: `Sustancias en Minería`, diff: `Intermedia`,
+        q: `Cuando en procesos mineros se emplean reactivos altamente tóxicos como el cianuro de sodio, ¿qué resulta crítico?`,
+        opts: [
+          `Envases y transporte seguros, almacenamiento controlado, capacitación y planes de contingencia ante derrames o incidentes.`,
+          `Manipularlo sin protección ni plan de emergencia.`,
+          `Transportarlo suelto sin embalaje ni identificación.`,
+          `Verterlo directamente en cursos de agua.`
+        ],
+        ans: 0,
+        exp: `El manejo de reactivos de alta toxicidad exige embalaje y traslado reglamentados, control de fugas, capacitación y respuesta ante emergencias.`
+      },
+      {
+        id: 102, topic: `Etapas Mineras`, diff: `Básica`,
+        q: `¿Qué característica tiene la inversión y el nivel de intervención a medida que avanza un proyecto minero desde la exploración hacia la operación?`,
+        opts: [
+          `Va evolucionando por etapas sucesivas con mayor definición técnica, compromiso de recursos y controles ambientales y de seguridad.`,
+          `Es idéntica desde el primer día sin etapas diferenciadas.`,
+          `Elimina los estudios ambientales al pasar a operación.`,
+          `Solo ocurre bajo el agua.`
+        ],
+        ans: 0,
+        exp: `Los proyectos mineros atraviesan fases sucesivas donde crecen la escala, la inversión y la necesidad de controles preventivos y ambientales.`
+      },
+      {
+        id: 103, topic: `Trabajo Rural`, diff: `Básica`,
+        q: `¿Qué particularidad suele presentar el trabajo rural frente a muchas actividades industriales urbanas?`,
+        opts: [
+          `Exposición a la intemperie, estacionalidad o picos de tarea, variedad de funciones y, a veces, coincidencia entre vivienda y lugar de trabajo.`,
+          `Ausencia total de maquinaria, animales o productos químicos.`,
+          `Ambiente siempre cerrado a temperatura constante de 22 °C.`,
+          `Horarios fijos sin cambios por clima o cosecha.`
+        ],
+        ans: 0,
+        exp: `El trabajo rural combina intemperie, picos estacionales, multitarea y cercanía entre hogar y trabajo, requiriendo prevención adaptada.`
+      },
+      {
+        id: 104, topic: `Seguridad en Tractores`, diff: `Básica`,
+        q: `¿Cuál es la función principal de una estructura antivuelco (ROPS) en un tractor?`,
+        opts: [
+          `Proteger al operador creando un espacio de supervivencia en caso de vuelco.`,
+          `Aumentar la velocidad máxima en ruta.`,
+          `Reemplazar el mantenimiento de los frenos.`,
+          `Evitar que el tractor necesite combustible.`
+        ],
+        ans: 0,
+        exp: `El vuelco es uno de los accidentes más graves con tractores; la estructura de protección antivuelco resguarda el habitáculo del conductor.`
+      },
+      {
+        id: 105, topic: `Toma de Fuerza`, diff: `Básica`,
+        q: `¿Por qué es tan peligroso operar cerca de una toma de fuerza (TDF) o eje rotativo sin resguardo?`,
+        opts: [
+          `Por el alto riesgo de atrapamiento de ropa o extremidades en piezas giratorias de alta fuerza.`,
+          `Porque emiten descargas eléctricas de 10.000 voltios.`,
+          `Porque congelan el aire alrededor del eje.`,
+          `Porque no transmiten movimiento alguno.`
+        ],
+        ans: 0,
+        exp: `Los ejes y tomas de fuerza giratorios pueden atrapar ropa o miembros en fracciones de segundo si carecen de protección adecuada.`
+      },
+      {
+        id: 106, topic: `Maquinaria Agrícola`, diff: `Intermedia`,
+        q: `¿Qué regla básica corresponde al traslado en tractores o maquinaria agrícola?`,
+        opts: [
+          `No llevar acompañantes en guardabarros ni zonas no habilitadas y asegurar bien los enganches.`,
+          `Sentar pasajeros sobre el capot o guardabarros en movimiento.`,
+          `Circular sin chavetas ni seguros en el enganche.`,
+          `Desactivar los frenos en pendientes.`
+        ],
+        ans: 0,
+        exp: `Viajar en guardabarros o con enganches mal asegurados provoca caídas y aplastamientos graves.`
+      },
+      {
+        id: 107, topic: `Agroquímicos y Envases`, diff: `Básica`,
+        q: `¿Qué debe hacerse con los envases vacíos de fitosanitarios o agroquímicos luego de su uso?`,
+        opts: [
+          `Aplicar triple lavado o lavado a presión según corresponda, inutilizarlos y gestionarlos por canales autorizados, nunca usarlos para agua o alimentos.`,
+          `Lavarlos y usarlos para guardar agua potable o comida.`,
+          `Tirarlos en cualquier cuneta o quemarlos al aire libre.`,
+          `Guardarlos sin identificar dentro de la cocina.`
+        ],
+        ans: 0,
+        exp: `Los envases de fitosanitarios requieren lavado adecuado, inutilización y disposición segura; jamás deben reutilizarse para uso doméstico o alimentario.`
+      },
+      {
+        id: 108, topic: `Manejo de Ganado`, diff: `Intermedia`,
+        q: `¿Qué medida ayuda a prevenir golpes, aplastamientos y accidentes biológicos durante el manejo y vacunación de hacienda?`,
+        opts: [
+          `Usar instalaciones adecuadas (como mangas y pasarelas con baranda), descartadores rígidos para cortopunzantes y prevenir zoonosis.`,
+          `Vacunar animales grandes sueltos sin contención ni resguardo.`,
+          `Dejar agujas usadas tiradas en el suelo del corral.`,
+          `Ignorar el riesgo de enfermedades transmisibles de animales a personas.`
+        ],
+        ans: 0,
+        exp: `El buen diseño de corrales y pasarelas, el descarte seguro de agujas y la prevención de zoonosis protegen a quienes trabajan con ganado.`
+      },
+      {
+        id: 109, topic: `Causalidad de Siniestros`, diff: `Básica`,
+        q: `¿Qué significa que un accidente laboral no deba atribuirse simplemente a la «mala suerte»?`,
+        opts: [
+          `Que existen causas prevenibles vinculadas a la tarea, el equipo, el entorno y la organización del trabajo.`,
+          `Que nadie puede hacer nada para evitarlo.`,
+          `Que siempre es culpa exclusiva de quien sufre el daño.`,
+          `Que las condiciones del puesto no influyen.`
+        ],
+        ans: 0,
+        exp: `Atribuir un siniestro a la mala suerte oculta causas reales y prevenibles sobre las que se puede intervenir.`
+      },
+      {
+        id: 110, topic: `Bioseguridad`, diff: `Básica`,
+        q: `¿Qué dos pilares sostienen la bioseguridad en centros de salud o laboratorios?`,
+        opts: [
+          `Las normas y protocolos técnicos junto con las actitudes y conductas preventivas del personal.`,
+          `Solo la compra de guantes sin capacitar ni cumplir protocolos.`,
+          `Únicamente los carteles en la entrada sin práctica diaria.`,
+          `La ausencia de control de residuos.`
+        ],
+        ans: 0,
+        exp: `La bioseguridad exige tanto protocolos y barreras técnicas como actitudes conscientes y sostenidas en cada práctica.`
+      },
+      {
+        id: 111, topic: `Alcance de la Bioseguridad`, diff: `Intermedia`,
+        q: `¿A quiénes protege una adecuada política de bioseguridad en un establecimiento de salud?`,
+        opts: [
+          `A trabajadores, pacientes, acompañantes/familias, visitantes y a la comunidad en general.`,
+          `Únicamente al personal administrativo de oficina.`,
+          `Solo a los proveedores externos de insumos.`,
+          `Exclusivamente a los equipos médicos.`
+        ],
+        ans: 0,
+        exp: `Las medidas de bioseguridad resguardan a todo el personal, pacientes, visitas y al entorno comunitario frente a agentes biológicos y riesgos asociados.`
+      },
+      {
+        id: 112, topic: `Vías de Transmisión`, diff: `Intermedia`,
+        q: `En control de infecciones, ¿qué diferencia hay entre un fómite y un vector?`,
+        opts: [
+          `Un fómite es un objeto o superficie inanimada contaminada; un vector es un organismo vivo (como un insecto o roedor) que transporta el agente.`,
+          `Un fómite es siempre un mosquito y un vector es una jeringa.`,
+          `Ambos son gases inertes sin capacidad de contagio.`,
+          `No existe diferencia alguna entre ambos términos.`
+        ],
+        ans: 0,
+        exp: `Las superficies, instrumental o residuos contaminados actúan como fómites (vehículos inanimados), mientras que insectos o roedores actúan como vectores biológicos.`
+      },
+      {
+        id: 113, topic: `Riesgo Biológico`, diff: `Básica`,
+        q: `¿Qué tipo de exposición representa un riesgo biológico importante para el personal de salud?`,
+        opts: [
+          `Pinchazos, cortaduras o salpicaduras con sangre u otros fluidos corporales potencialmente infecciosos.`,
+          `Leer un informe impreso en papel seco.`,
+          `Escuchar música a volumen moderado.`,
+          `Medir la temperatura de una habitación vacía.`
+        ],
+        ans: 0,
+        exp: `Las lesiones percutáneas y el contacto mucoso o cutáneo con sangre o fluidos biológicos conllevan riesgo de transmisión de agentes infecciosos.`
+      },
+      {
+        id: 114, topic: `Cortopunzantes Seguros`, diff: `Básica`,
+        q: `¿Cuál es una práctica segura fundamental para prevenir pinchazos accidentales con agujas usadas?`,
+        opts: [
+          `Descartarlas de inmediato en recipientes rígidos resistentes a la perforación, sin reencapuchar.`,
+          `Reencapucharlas siempre con ambas manos y guardarlas en un bolsillo.`,
+          `Tirarlas sueltas en bolsas comunes de residuos.`,
+          `Acumularlas sobre la camilla hasta el final del turno.`
+        ],
+        ans: 0,
+        exp: `Evitar el reencapuchado y disponer agujas y cortopunzantes en descartadores rígidos homologados reduce drásticamente los accidentes punzocortantes.`
+      },
+      {
+        id: 115, topic: `Residuos Patogénicos`, diff: `Intermedia`,
+        q: `¿Qué caracteriza a los residuos patogénicos o biomédicos respecto de los residuos domiciliarios comunes?`,
+        opts: [
+          `Su potencial infeccioso, biológico o de riesgo sanitario derivado de la atención de salud o investigación biológica, por lo que exigen segregación y tratamiento específico.`,
+          `Que pueden mezclarse libremente con residuos comunes sin separación.`,
+          `Que no requieren identificación ni tratamiento especial.`,
+          `Que provienen exclusivamente de la poda de árboles.`
+        ],
+        ans: 0,
+        exp: `Los residuos patogénicos requieren segregación en origen, envases adecuados, transporte específico y tratamiento habilitado para evitar contagios y contaminación.`
+      },
+      {
+        id: 116, topic: `Segregación en Origen`, diff: `Básica`,
+        q: `¿Por qué es clave separar los residuos en el mismo lugar donde se generan («segregación en origen»)?`,
+        opts: [
+          `Porque evita contaminar residuos comunes con peligrosos o patogénicos y facilita un tratamiento seguro y adecuado.`,
+          `Porque permite mezclar todo en un solo recipiente más grande.`,
+          `Porque elimina la necesidad de etiquetar los residuos.`,
+          `Porque reduce el peso de los líquidos a cero.`
+        ],
+        ans: 0,
+        exp: `Separar en origen impide la contaminación cruzada de residuos y asegura que cada fracción reciba el manejo y tratamiento que corresponde.`
+      },
+      {
+        id: 117, topic: `Gas Radón`, diff: `Básica`,
+        q: `¿Qué es el radón y por qué interesa en higiene y calidad ambiental de interiores?`,
+        opts: [
+          `Es un gas radiactivo de origen natural que puede filtrarse desde el suelo y acumularse en espacios cerrados o subterráneos poco ventilados.`,
+          `Es un colorante líquido usado para pintar pisos.`,
+          `Es un metal sólido que flota en el agua.`,
+          `Es un gas inocuo que solo existe en el espacio exterior.`
+        ],
+        ans: 0,
+        exp: `El radón es un gas radiactivo natural generado por el decaimiento de elementos en rocas y suelos, que puede acumularse en sótanos y ambientes cerrados mal ventilados.`
+      },
+      {
+        id: 118, topic: `Prevención frente al Radón`, diff: `Intermedia`,
+        q: `¿Qué medida ayuda a reducir la acumulación de radón en espacios interiores cerrados?`,
+        opts: [
+          `Asegurar una ventilación adecuada y sellar vías de ingreso desde el terreno o subsuelo cuando corresponda.`,
+          `Sellar herméticamente toda ventilación y mantener sótanos cerrados sin renovación de aire.`,
+          `Aumentar la humedad estancada del subsuelo.`,
+          `No realizar mediciones en espacios cerrados.`
+        ],
+        ans: 0,
+        exp: `La ventilación adecuada y el control de filtraciones desde el suelo ayudan a disminuir la concentración de radón en interiores.`
+      },
+      {
+        id: 119, topic: `Fuentes Radiactivas`, diff: `Intermedia`,
+        q: `¿Qué riesgo grave implica la pérdida de control o disposición inadecuada de fuentes o materiales radiactivos?`,
+        opts: [
+          `Exposiciones radiológicas no controladas a personas y contaminación de materiales o entornos si se funden o manipulan sin saberlo.`,
+          `Ningún riesgo, porque la radiactividad desaparece si se mezcla con chatarra.`,
+          `Solo un cambio de color en el metal sin efectos biológicos.`,
+          `Únicamente molestias auditivas leves.`
+        ],
+        ans: 0,
+        exp: `El extravío o mala gestión de fuentes radiactivas puede provocar exposiciones peligrosas y contaminar metales o instalaciones si entran en circuitos de reciclaje.`
+      },
+      {
+        id: 120, topic: `Síntesis Profesional`, diff: `Avanzada`,
+        q: `¿Qué resume mejor el enfoque profesional en higiene laboral y medio ambiente?`,
+        opts: [
+          `Diagnosticar con rigor técnico, aplicar controles en orden de eficacia, comunicar con claridad y proteger a las personas y al entorno de forma continua.`,
+          `Actuar solo por intuición sin mediciones ni criterios normativos.`,
+          `Separar la salud del trabajador del cuidado ambiental como si no tuvieran relación.`,
+          `Limitarse a cumplir papeles sin verificar las condiciones reales.`
+        ],
+        ans: 0,
+        exp: `La práctica profesional integra criterio técnico, normativa, prevención en origen, comunicación efectiva y cuidado continuo de las personas y el ambiente.`
+      }
+    ];
+
+    /* Shuffle options per question deterministically or randomly while keeping track of correct answer */
+    function buildCapciousSixOptionBank(rawList) {
+      const LETTERS = [`A`, `B`, `C`, `D`, `E`, `F`];
+
+      // Distractores específicos del mismo tema para que sean creíbles y capciosos
+      const topicDistractors = {
+        "Alcances de Emisiones": [
+          `Alcance 1: emisiones indirectas por electricidad adquirida; Alcance 2: emisiones directas de calderas y vehículos propios.`,
+          `Alcance 1: emisiones directas propias y compradas; Alcance 2: emisiones indirectas por viajes y cadena de proveedores.`,
+          `Alcance 1: emisiones directas de combustión estacionaria; Alcance 2: compensaciones de carbono certificadas en origen.`,
+          `Alcance 1: emisiones fugitivas de refrigerantes y procesos; Alcance 2: emisiones por disposición final de residuos sólidos.`,
+          `Alcance 1: emisiones de fuentes móviles contratadas a terceros; Alcance 2: emisiones directas de equipos de generación propia.`
+        ],
+        "Marco Legal": [
+          `Ley N° 24.557 de Riesgos del Trabajo, que reemplaza por completo las condiciones técnicas de higiene laboral.`,
+          `Decreto N° 351/79 como norma de jerarquía superior que deroga los presupuestos de la Ley N° 19.587.`,
+          `Ley N° 25.675 General del Ambiente como único régimen aplicable a puestos industriales en interiores.`,
+          `Ley N° 24.051 de Residuos Peligrosos para regular la iluminación, ergonomía y ventilación de oficinas.`,
+          `Ley N° 20.744 de Contrato de Trabajo como única norma técnica sobre límites de contaminantes químicos.`
+        ],
+        "Huella de Carbono": [
+          `El consumo directo e indirecto de agua dulce en procesos productivos, expresado en metros cúbicos equivalentes.`,
+          `La superficie biológicamente productiva necesaria para sostener un consumo, expresada en hectáreas globales.`,
+          `Las emisiones totales de material particulado y gases ácidos por chimenea, medidas en miligramos por metro cúbico.`,
+          `Únicamente las emisiones directas de CO₂ de combustión, excluyendo otros gases de efecto invernadero como CH₄ o N₂O.`,
+          `El balance entre residuos peligrosos generados y recuperados dentro del límite perimetral del establecimiento.`
+        ],
+        "Análisis de Ciclo de Vida": [
+          `El ACV se limita a la huella hídrica y energética de fabricación, mientras que la huella de carbono incluye uso y fin de vida.`,
+          `La huella de carbono evalúa múltiples categorías de toxicidad ambiental, mientras que el ACV solo mide emisiones de CO₂.`,
+          `El ACV aplica únicamente a servicios administrativos y la huella de carbono exclusivamente a productos industriales.`,
+          `Ambos metodologías son equivalentes y solo difieren en el software o formato del informe final.`,
+          `El ACV mide el desempeño económico del producto a lo largo de su vida útil, sin considerar impactos ambientales.`
+        ],
+        "Sistema Globalmente Armonizado": [
+          `Reemplazar las Fichas de Datos de Seguridad (FDS) por una única etiqueta resumida sin información de emergencias.`,
+          `Establecer valores límite permisibles idénticos de exposición laboral para todos los países sin evaluación local.`,
+          `Unificar exclusivamente el transporte marítimo de cargas peligrosas, sin aplicar a depósitos ni puestos de trabajo.`,
+          `Clasificar los productos químicos solo según su peligrosidad física e inflamabilidad, omitiendo efectos crónicos.`,
+          `Estandarizar los pictogramas de peligro con rombo amarillo y código numérico de riesgo de la norma NFPA.`
+        ],
+        "Etiqueta SGA": [
+          `Identificación del producto, rombo NFPA con escala 0–4, palabra de advertencia y número de lote comercial.`,
+          `Pictogramas con fondo azul, indicaciones de peligro (frases P) y consejos de prudencia (frases H).`,
+          `Nombre comercial del producto, pictogramas SGA, palabra de advertencia («Peligro» o «Cuidado») y tabla nutricional.`,
+          `Identificación del proveedor, pictogramas, código de barras y listado completo de primeros auxilios médicos.`,
+          `Frases H de prudencia, frases P de peligro, palabra de advertencia y peso neto del envase.`
+        ],
+        "Ruido Exterior": [
+          `En la dosis diaria de exposición del trabajador dentro del predio, comparada contra el límite de 85 dBA en 8 horas.`,
+          `En el nivel pico de presión sonora instantánea únicamente durante el horario diurno de operación industrial.`,
+          `En el tiempo de reverberación del recinto cerrado para mejorar la inteligibilidad de la comunicación verbal.`,
+          `En la evaluación de vibraciones mano-brazo transmitidas a estructuras edilicias vecinas.`,
+          `En medir la presión sonora dentro de una cámara anecoica sin considerar el ruido de fondo existente.`
+        ],
+        "Eficiencia HEPA": [
+          `Alrededor del 95% para partículas mayores a 5 micrómetros en condiciones de flujo laminar.`,
+          `Alrededor del 99,5% para partículas de 10 micrómetros, equivalente a un prefiltro de media eficiencia.`,
+          `Exactamente el 100% para gases, vapores orgánicos y olores en cualquier caudal de operación.`,
+          `Entre el 80% y el 85% en el tamaño de partícula de máxima penetración (0,3 micrómetros).`,
+          `Al menos el 99,97% únicamente para microorganismos visibles al microscopio óptico.`
+        ],
+        "Gas Radón": [
+          `Es un gas artificial liberado por equipos de aire acondicionado y sistemas de refrigeración mal mantenidos.`,
+          `Es un compuesto orgánico volátil (COV) emitido por pinturas, barnices y mobiliario de oficina reciente.`,
+          `Es un gas inerte no radiactivo que desplaza al oxígeno en espacios confinados sin efectos crónicos.`,
+          `Es un subproducto de la combustión incompleta de calderas a gas natural en ambientes sin ventilación.`,
+          `Es un metal pesado en suspensión que ingresa al edificio principalmente a través de la red de agua potable.`
+        ],
+        "Evaluación de Impacto Ambiental": [
+          `Durante la etapa de auditoría de cierre, para calcular el valor de venta de las instalaciones remanentes.`,
+          `Únicamente cuando la actividad genera reclamos vecinales formales o supera los límites de vertido.`,
+          `En paralelo al inicio de la operación comercial, sin modificar la ubicación ni el diseño ya ejecutado.`,
+          `Una sola vez para todo el rubro industrial, evitando repetir el análisis según el sitio o territorio.`,
+          `Solo en obras de infraestructura pública, quedando excluidos los proyectos industriales privados.`
+        ]
+      };
+
+      const thematicByKeywords = [
+        {
+          keys: [`caldera`, `vapor`, `foguista`, `fluido térmico`, `purga`, `incrust`, `combustión`],
+          opts: [
+            `Aplica únicamente en calderas acuotubulares de alta presión, sin relevancia en equipos humotubulares.`,
+            `Se controla solo mediante el aumento de la temperatura del fluido portador en el circuito cerrado.`,
+            `Permite operar por encima de la presión de diseño siempre que la válvula de seguridad esté bloqueada.`,
+            `Elimina la necesidad de purgas periódicas y de control químico del agua de alimentación.`,
+            `Depende exclusivamente del tipo de combustible sólido utilizado y no del intercambio térmico.`
+          ]
+        },
+        {
+          keys: [`aire`, `ventilación`, `filtro`, `humedad`, `olf`, `legionella`, `conducto`, `confort`],
+          opts: [
+            `Se resuelve incrementando la recirculación interna del aire sin aporte de aire exterior renovado.`,
+            `Solo incide sobre la sensación subjetiva de frío o calor, sin relación con bioaerosoles ni fatiga.`,
+            `Basta con elevar la velocidad local del aire en el puesto para eliminar contaminantes químicos.`,
+            `Se evalúa exclusivamente mediante la lectura de un termómetro de bulbo seco en el centro del local.`,
+            `No requiere mantenimiento periódico si el sistema cuenta con filtración inicial instalada.`
+          ]
+        },
+        {
+          keys: [`químic`, `sga`, `derrame`, `fds`, `tóxic`, `sustancia`, `almacenamiento`, `transporte`, `minamata`, `seveso`, `muestreo`, `biológico`],
+          opts: [
+            `Se aplica únicamente cuando la sustancia supera la toxicidad aguda letal por vía oral.`,
+            `Permite sustituir la contención secundaria por señalización preventiva en el ingreso al depósito.`,
+            `Solo requiere identificación en el envase original, quedando exentos los envases fraccionados.`,
+            `Limita la evaluación al momento del accidente, sin seguimiento de exposiciones crónicas o difusas.`,
+            `Se considera controlado con el uso de protección respiratoria general sin verificar compatibilidad.`
+          ]
+        },
+        {
+          keys: [`ambiental`, `huella`, `phva`, `sustentabilidad`, `impacto`, `ods`, `ecológic`, `producción limpia`, `presupuestos mínimos`, `capacidad de acogida`],
+          opts: [
+            `Prioriza el tratamiento correctivo al final del proceso («fin de tubo») sobre la prevención en origen.`,
+            `Se enfoca exclusivamente en el cumplimiento económico sin integrar variables sociales ni ecológicas.`,
+            `Sustituye los requisitos legales vigentes por compromisos voluntarios no auditables.`,
+            `Aplica únicamente a la etapa operativa, sin considerar el diseño ni el cierre del proyecto.`,
+            `Evalúa la magnitud total del proyecto sin contrastarla con el escenario base sin intervención.`
+          ]
+        },
+        {
+          keys: [`rural`, `tractor`, `toma de fuerza`, `agroquímic`, `ganado`, `bioseguridad`, `residuo`, `cortopunzante`, `fómite`, `vector`, `radón`, `radiactiv`, `miner`],
+          opts: [
+            `Se controla únicamente mediante capacitación verbal inicial, sin requerir barreras físicas ni resguardos.`,
+            `Permite la reutilización controlada de envases y recipientes si se lavan con agua fría corriente.`,
+            `Se limita al riesgo traumático agudo, sin considerar exposición crónica ni agentes biológicos.`,
+            `Exige segregación únicamente al momento del transporte externo, no en el punto de generación.`,
+            `Aplica solo en establecimientos urbanos de gran escala, sin alcance en tareas estacionales o rurales.`
+          ]
+        }
+      ];
+
+      function getTopicPool(q) {
+        if (topicDistractors[q.topic]) return topicDistractors[q.topic];
+        const txt = `${q.topic} ${q.q}`.toLowerCase();
+        for (const group of thematicByKeywords) {
+          if (group.keys.some(k => txt.includes(k))) return group.opts;
+        }
+        return [
+          `Se evalúa únicamente en función de la percepción subjetiva del operador sin mediciones de referencia.`,
+          `Aplica solo ante desvíos agudos e inmediatos, sin contemplar efectos crónicos o acumulativos.`,
+          `Permite priorizar medidas administrativas aisladas antes que controles técnicos sobre el origen.`,
+          `Depende exclusivamente de la documentación formal y no de la verificación operativa periódica.`,
+          `Se resuelve unificando criterios generales sin distinguir sensibilidad individual ni turno de trabajo.`
+        ];
+      }
+
+      // Preguntas donde la 6ª opción es una combinación válida o trampa de examen (siempre 1 sola elección)
+      const compositeModes = [`pair_right`, `pair_wrong`, `all_right`, `none_right`];
+
+      return rawList.map((q, qIdx) => {
+        const correctText = q.opts[q.ans];
+        const rawWrongs = q.opts.filter((_, i) => i !== q.ans);
+        const thematicPool = getTopicPool(q);
+
+        // Construimos 4 distractores temáticos (reemplazando distractores muy cortos o absurdos cuando haya pool específico)
+        const wrongs = [];
+        const hasSpecificTopicPool = Boolean(topicDistractors[q.topic]);
+        const sourceList = hasSpecificTopicPool ? [...thematicPool, ...rawWrongs] : [...thematicPool];
+
+        for (const cand of sourceList) {
+          if (wrongs.length >= 4) break;
+          const clean = cand.trim();
+          if (clean !== correctText.trim() && !wrongs.includes(clean)) {
+            wrongs.push(clean);
+          }
+        }
+        for (const w of rawWrongs) {
+          if (wrongs.length >= 4) break;
+          const clean = w.trim();
+          if (clean !== correctText.trim() && !wrongs.includes(clean)) {
+            wrongs.push(clean);
+          }
+        }
+
+        // Mezclamos las 5 opciones base (1 correcta + 4 distractores temáticos)
+        const baseFive = [
+          { text: correctText, isRight: true },
+          ...wrongs.slice(0, 4).map(text => ({ text, isRight: false }))
+        ];
+        for (let i = baseFive.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = baseFive[i];
+          baseFive[i] = baseFive[j];
+          baseFive[j] = tmp;
+        }
+
+        const cIdx = baseFive.findIndex(x => x.isRight);
+        const wrongIndices = baseFive
+          .map((x, idx) => (!x.isRight ? idx : -1))
+          .filter(idx => idx !== -1);
+
+        const w1 = wrongIndices[0] ?? 0;
+        const w2 = wrongIndices[1] ?? 1;
+        const pairA = Math.min(cIdx, w1);
+        const pairB = Math.max(cIdx, w1);
+        const wrongPairA = Math.min(w1, w2);
+        const wrongPairB = Math.max(w1, w2);
+
+        const mode = compositeModes[qIdx % compositeModes.length];
+        let sixthText = ``;
+        let finalAnsIdx = cIdx;
+
+        // La 6ª opción siempre es una alternativa única ("A y B son correctas", "Todas son correctas", "Ninguna es correcta")
+        if (mode === `pair_right`) {
+          sixthText = `${LETTERS[pairA]} y ${LETTERS[pairB]} son correctas.`;
+          finalAnsIdx = cIdx;
+        } else if (mode === `pair_wrong`) {
+          sixthText = `${LETTERS[wrongPairA]} y ${LETTERS[wrongPairB]} son correctas.`;
+          finalAnsIdx = cIdx;
+        } else if (mode === `all_right`) {
+          sixthText = `Todas las opciones anteriores son correctas.`;
+          finalAnsIdx = cIdx;
+        } else {
+          sixthText = `Ninguna de las opciones anteriores es correcta.`;
+          finalAnsIdx = cIdx;
+        }
+
+        const finalOpts = [...baseFive.map(x => x.text), sixthText];
+
+        return {
+          id: q.id,
+          topic: q.topic,
+          diff: q.diff,
+          q: q.q,
+          opts: finalOpts,
+          ansList: [finalAnsIdx],
+          isMulti: false,
+          exp: q.exp
+        };
+      });
+    }
+
+    const QUESTIONS = buildCapciousSixOptionBank(RAW_QUESTIONS);
+
+    /* =========================================================
+       3. AUDIO FEEDBACK (Web Audio API)
+    ========================================================= */
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === `correct`) {
+          osc.type = `triangle`;
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === `wrong`) {
+          osc.type = `sawtooth`;
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.setValueAtTime(185, now + 0.14);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === `victory`) {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = `triangle`;
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            const t = now + idx * 0.11;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.15, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            o.start(t);
+            o.stop(t + 0.35);
+          });
+        }
+      } catch (err) {}
+    }
+
+    /* =========================================================
+       4. APPLICATION STATE & PERSISTENCE
+    ========================================================= */
+    const DEFAULT_SETUP_PLAYERS = [
+      { name: `Sofía`, avatarId: `ing-seguridad` },
+      { name: `Mateo`, avatarId: `prevencionista` },
+      { name: `Lucía`, avatarId: `quimica-amb` },
+      { name: `Julián`, avatarId: `medico-lab` },
+      { name: `Valeria`, avatarId: `inspector-rural` }
+    ];
+
+    let appState = {
+      screen: `setup`,
+      soundEnabled: true,
+      setup: {
+        playerCount: 2,
+        timerSec: 90,
+        difficulty: `all`,
+        deckOrder: `shuffle`,
+        goalCells: 30,
+        players: JSON.parse(JSON.stringify(DEFAULT_SETUP_PLAYERS))
+      },
+      game: null
+    };
+
+    let timerIntervalId = null;
+
+    function getFilteredQuestionIndices() {
+      const diff = appState.setup.difficulty;
+      const pool = QUESTIONS
+        .map((q, idx) => ({ q, idx }))
+        .filter(item => diff === `all` || item.q.diff === diff)
+        .map(item => item.idx);
+      return pool.length > 0 ? pool : QUESTIONS.map((_, idx) => idx);
+    }
+
+    function createInitialGameState() {
+      const count = appState.setup.playerCount;
+      const players = [];
+      for (let i = 0; i < count; i++) {
+        const cfg = appState.setup.players[i] || DEFAULT_SETUP_PLAYERS[i];
+        const cleanName = (cfg.name || ``).trim() || `Jugador ${i + 1}`;
+        players.push({
+          id: i,
+          name: cleanName,
+          avatarId: cfg.avatarId || AVATARS[i].id,
+          colorIdx: i % 5,
+          pos: 0,
+          streakCorrect: 0,
+          streakWrong: 0,
+          skipNextTurn: false,
+          totalCorrect: 0,
+          totalWrong: 0
+        });
+      }
+
+      const indices = getFilteredQuestionIndices();
+      if (appState.setup.deckOrder === `shuffle`) {
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = tmp;
+        }
+      }
+
+      return {
+        timerSec: appState.setup.timerSec,
+        difficulty: appState.setup.difficulty,
+        deckOrder: appState.setup.deckOrder,
+        goalCells: appState.setup.goalCells,
+        players: players,
+        currentPlayerIdx: 0,
+        deckQueue: indices,
+        deckCursor: 0,
+        questionsAnsweredCount: 0,
+        currentQuestionIndex: indices[0],
+        timeLeft: appState.setup.timerSec,
+        turnResolved: false,
+        selectedOptions: [],
+        lastOutcome: null,
+        pendingNotice: ``,
+        winnerIdx: null
+      };
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {}
+    }
+
+    async function loadInitialState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.soundEnabled === `boolean`) appState.soundEnabled = saved.soundEnabled;
+            if (saved.setup && Array.isArray(saved.setup.players)) {
+              appState.setup = {
+                playerCount: Math.min(5, Math.max(1, Number(saved.setup.playerCount) || 2)),
+                timerSec: [60, 90, 120].includes(Number(saved.setup.timerSec)) ? Number(saved.setup.timerSec) : 90,
+                difficulty: [`all`, `Básica`, `Intermedia`, `Avanzada`].includes(saved.setup.difficulty) ? saved.setup.difficulty : `all`,
+                deckOrder: saved.setup.deckOrder === `sequential` ? `sequential` : `shuffle`,
+                goalCells: [10, 20, 30].includes(Number(saved.setup.goalCells)) ? Number(saved.setup.goalCells) : 30,
+                players: saved.setup.players.slice(0, 5)
+              };
+              while (appState.setup.players.length < 5) {
+                appState.setup.players.push({ ...DEFAULT_SETUP_PLAYERS[appState.setup.players.length] });
+              }
+            }
+            if (saved.game && Array.isArray(saved.game.players) && saved.game.players.length > 0) {
+              appState.game = saved.game;
+              if (saved.screen === `victory` && saved.game.winnerIdx !== null) {
+                appState.screen = `victory`;
+              } else if (saved.screen === `game`) {
+                appState.screen = `game`;
+              }
+            }
+          }
+        }
+      } catch (err) {}
+    }
+
+    /* =========================================================
+       5. SETUP SCREEN HANDLERS
+    ========================================================= */
+    function setPlayerCount(count) {
+      appState.setup.playerCount = count;
+      renderSetupUI();
+      persistState();
+    }
+
+    function setTimerDuration(sec) {
+      appState.setup.timerSec = sec;
+      renderSetupUI();
+      persistState();
+    }
+
+    function setDifficultyFilter(diff) {
+      appState.setup.difficulty = diff;
+      renderSetupUI();
+      persistState();
+    }
+
+    function setDeckOrder(order) {
+      appState.setup.deckOrder = order;
+      renderSetupUI();
+      persistState();
+    }
+
+    function setGoalCells(cells) {
+      appState.setup.goalCells = [10, 20, 30].includes(Number(cells)) ? Number(cells) : 30;
+      renderSetupUI();
+      persistState();
+    }
+
+    function updatePlayerName(idx, value) {
+      if (!appState.setup.players[idx]) return;
+      appState.setup.players[idx].name = value;
+      persistState();
+    }
+
+    function selectPlayerAvatar(idx, avatarId) {
+      if (!appState.setup.players[idx]) return;
+      const prevAvatar = AVATARS.find(a => a.id === appState.setup.players[idx].avatarId);
+      const nextAvatar = AVATARS.find(a => a.id === avatarId);
+      const currentName = (appState.setup.players[idx].name || ``).trim();
+      if (!currentName || (prevAvatar && currentName === prevAvatar.name) || currentName === `Jugador ${idx + 1}`) {
+        if (nextAvatar) appState.setup.players[idx].name = nextAvatar.name;
+      }
+      appState.setup.players[idx].avatarId = avatarId;
+      renderSetupPlayers();
+      persistState();
+    }
+
+    function startNewGame() {
+      stopTurnTimer();
+      appState.game = createInitialGameState();
+      appState.screen = `game`;
+      switchScreen(`game`);
+      renderGameUI();
+      startTurnTimer();
+      persistState();
+    }
+
+    function resumeSavedGame() {
+      if (!appState.game) return;
+      stopTurnTimer();
+      if (appState.game.winnerIdx !== null) {
+        appState.screen = `victory`;
+        switchScreen(`victory`);
+        renderVictoryUI();
+      } else {
+        appState.screen = `game`;
+        switchScreen(`game`);
+        renderGameUI();
+        if (!appState.game.turnResolved) {
+          startTurnTimer();
+        }
+      }
+      persistState();
+    }
+
+    function discardSavedGame() {
+      appState.game = null;
+      appState.screen = `setup`;
+      renderResumeBanner();
+      persistState();
+    }
+
+    /* =========================================================
+       6. GAMEPLAY LOGIC, TIMER & TURN RULES
+    ========================================================= */
+    function stopTurnTimer() {
+      if (timerIntervalId !== null) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function startTurnTimer() {
+      stopTurnTimer();
+      const g = appState.game;
+      if (!g || g.turnResolved || g.winnerIdx !== null) return;
+
+      updateTimerDisplay();
+      timerIntervalId = setInterval(() => {
+        if (!appState.game || appState.screen !== `game` || appState.game.turnResolved) {
+          stopTurnTimer();
+          return;
+        }
+        appState.game.timeLeft = Math.max(0, appState.game.timeLeft - 1);
+        updateTimerDisplay();
+        if (appState.game.timeLeft <= 0) {
+          stopTurnTimer();
+          resolveAnswer(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const g = appState.game;
+      if (!g) return;
+      const readout = document.getElementById(`timer-readout`);
+      const fill = document.getElementById(`timer-fill`);
+      if (!readout || !fill) return;
+
+      const mins = Math.floor(g.timeLeft / 60);
+      const secs = g.timeLeft % 60;
+      readout.textContent = `${String(mins).padStart(2, `0`)}:${String(secs).padStart(2, `0`)}`;
+
+      const pct = g.timerSec > 0 ? Math.max(0, Math.min(100, (g.timeLeft / g.timerSec) * 100)) : 0;
+      fill.style.width = `${pct}%`;
+
+      if (g.timeLeft <= 15) {
+        readout.classList.add(`urgent`);
+        fill.classList.add(`urgent`);
+      } else {
+        readout.classList.remove(`urgent`);
+        fill.classList.remove(`urgent`);
+      }
+    }
+
+    function toggleOrSelectAnswer(optIdx) {
+      const g = appState.game;
+      if (!g || g.turnResolved || g.winnerIdx !== null) return;
+      const q = QUESTIONS[g.currentQuestionIndex];
+      if (!Array.isArray(g.selectedOptions)) g.selectedOptions = [];
+
+      if (!q.isMulti) {
+        g.selectedOptions = [optIdx];
+        stopTurnTimer();
+        resolveAnswer(false);
+        return;
+      }
+
+      const existsAt = g.selectedOptions.indexOf(optIdx);
+      if (existsAt >= 0) {
+        g.selectedOptions.splice(existsAt, 1);
+      } else {
+        g.selectedOptions.push(optIdx);
+      }
+      renderGameUI();
+    }
+
+    function confirmMultiAnswer() {
+      const g = appState.game;
+      if (!g || g.turnResolved || g.winnerIdx !== null) return;
+      if (!Array.isArray(g.selectedOptions) || g.selectedOptions.length === 0) return;
+      stopTurnTimer();
+      resolveAnswer(false);
+    }
+
+    function resolveAnswer(timedOut) {
+      const g = appState.game;
+      if (!g || g.turnResolved) return;
+
+      const q = QUESTIONS[g.currentQuestionIndex];
+      const player = g.players[g.currentPlayerIdx];
+      const chosen = Array.isArray(g.selectedOptions) ? [...g.selectedOptions].sort((a, b) => a - b) : [];
+      const expected = [...q.ansList].sort((a, b) => a - b);
+
+      const isCorrect = !timedOut &&
+        chosen.length === expected.length &&
+        chosen.every((val, idx) => val === expected[idx]);
+
+      g.turnResolved = true;
+      g.questionsAnsweredCount += 1;
+
+      if (isCorrect) {
+        playTone(`correct`);
+        const goalTarget = g.goalCells || 30;
+        player.pos = Math.min(goalTarget, player.pos + 1);
+        player.totalCorrect += 1;
+        player.streakCorrect += 1;
+        player.streakWrong = 0;
+
+        if (player.pos >= goalTarget) {
+          g.winnerIdx = player.id;
+          g.lastOutcome = {
+            isCorrect: true, timedOut: false, repeatTurn: false, loseNextTurn: false, reachedGoal: true,
+            headline: `¡Llegaste al casillero ${goalTarget}, ${player.name}!`,
+            detail: `¡Felicitaciones! Completaste el Camino a la Meta.`
+          };
+        } else if (player.streakCorrect >= 3) {
+          player.streakCorrect = 0;
+          g.lastOutcome = {
+            isCorrect: true, timedOut: false, repeatTurn: true, loseNextTurn: false, reachedGoal: false,
+            headline: `¡Correcto! Avanzás al casillero ${player.pos} y ¡REPETÍS TURNO!`,
+            detail: `Alcanzaste 3 aciertos consecutivos. Jugás de nuevo.`
+          };
+        } else {
+          g.lastOutcome = {
+            isCorrect: true, timedOut: false, repeatTurn: false, loseNextTurn: false, reachedGoal: false,
+            headline: `¡Respuesta correcta! Avanzás al casillero ${player.pos}`,
+            detail: `Racha actual: ${player.streakCorrect} de 3 aciertos seguidos.`
+          };
+        }
+      } else {
+        playTone(`wrong`);
+        player.pos = Math.max(0, player.pos - 1);
+        player.totalWrong += 1;
+        player.streakWrong += 1;
+        player.streakCorrect = 0;
+
+        const reasonPrefix = timedOut ? `¡Tiempo agotado!` : `Respuesta incorrecta.`;
+        if (player.streakWrong >= 3) {
+          player.streakWrong = 0;
+          player.skipNextTurn = true;
+          g.lastOutcome = {
+            isCorrect: false, timedOut: timedOut, repeatTurn: false, loseNextTurn: true, reachedGoal: false,
+            headline: `${reasonPrefix} Retrocedés al casillero ${player.pos} y ¡PERDÉS EL PRÓXIMO TURNO!`,
+            detail: `Acumulaste 3 fallos consecutivos.`
+          };
+        } else {
+          g.lastOutcome = {
+            isCorrect: false, timedOut: timedOut, repeatTurn: false, loseNextTurn: false, reachedGoal: false,
+            headline: `${reasonPrefix} Retrocedés al casillero ${player.pos}`,
+            detail: `Fallos seguidos: ${player.streakWrong} de 3.`
+          };
+        }
+      }
+
+      renderGameUI();
+      persistState();
+    }
+
+    function advanceTurn() {
+      const g = appState.game;
+      if (!g || !g.turnResolved) return;
+
+      if (g.winnerIdx !== null) {
+        playTone(`victory`);
+        appState.screen = `victory`;
+        switchScreen(`victory`);
+        renderVictoryUI();
+        persistState();
+        return;
+      }
+
+      g.deckCursor += 1;
+      if (g.deckCursor >= g.deckQueue.length) {
+        const fresh = getFilteredQuestionIndices();
+        if (g.deckOrder === `shuffle`) {
+          for (let i = fresh.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = fresh[i];
+            fresh[i] = fresh[j];
+            fresh[j] = tmp;
+          }
+        }
+        g.deckQueue = fresh;
+        g.deckCursor = 0;
+      }
+      g.currentQuestionIndex = g.deckQueue[g.deckCursor];
+
+      const outcome = g.lastOutcome;
+      let notices = [];
+
+      if (outcome && outcome.repeatTurn) {
+        notices.push(`¡Bono de racha! ${g.players[g.currentPlayerIdx].name} repite su turno por 3 aciertos consecutivos.`);
+      } else {
+        const totalPlayers = g.players.length;
+        if (totalPlayers === 1) {
+          const solo = g.players[0];
+          if (solo.skipNextTurn) {
+            solo.skipNextTurn = false;
+            notices.push(`Penalización aplicada a ${solo.name}: se registró 1 turno perdido por 3 fallos consecutivos.`);
+          }
+        } else {
+          let nextIdx = (g.currentPlayerIdx + 1) % totalPlayers;
+          let safety = 0;
+          while (g.players[nextIdx].skipNextTurn && safety < totalPlayers) {
+            g.players[nextIdx].skipNextTurn = false;
+            notices.push(`${g.players[nextIdx].name} perdió este turno por acumular 3 fallos consecutivos.`);
+            nextIdx = (nextIdx + 1) % totalPlayers;
+            safety += 1;
+          }
+          g.currentPlayerIdx = nextIdx;
+        }
+      }
+
+      g.pendingNotice = notices.join(` `);
+      g.turnResolved = false;
+      g.selectedOptions = [];
+      g.lastOutcome = null;
+      g.timeLeft = g.timerSec;
+
+      renderGameUI();
+      startTurnTimer();
+      persistState();
+    }
+
+    function rematchSamePlayers() {
+      startNewGame();
+    }
+
+    function returnToSetup() {
+      stopTurnTimer();
+      appState.game = null;
+      appState.screen = `setup`;
+      switchScreen(`setup`);
+      renderSetupUI();
+      persistState();
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `¿Seguro? Clic de nuevo`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar partida`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar partida`;
+      returnToSetup();
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      renderTopbarControls();
+      if (appState.soundEnabled) playTone(`correct`);
+      persistState();
+    }
+
+    function toggleFullscreen() {
+      const label = document.getElementById(`fs-label`);
+      try {
+        if (!document.fullscreenElement) {
+          const req = document.documentElement.requestFullscreen();
+          if (req && typeof req.catch === `function`) {
+            req.catch(() => {
+              if (label) label.textContent = `Vista adaptable`;
+            });
+          }
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (err) {
+        if (label) label.textContent = `Vista adaptable`;
+      }
+    }
+
+    /* =========================================================
+       7. RENDERING FUNCTIONS
+    ========================================================= */
+    function switchScreen(screenName) {
+      const ids = [`setup`, `game`, `victory`];
+      ids.forEach(id => {
+        const el = document.getElementById(`screen-${id}`);
+        if (!el) return;
+        if (id === screenName) el.classList.add(`active`);
+        else el.classList.remove(`active`);
+      });
+      renderTopbarControls();
+    }
+
+    function renderTopbarControls() {
+      const soundBtn = document.getElementById(`btn-sound`);
+      const soundLabel = document.getElementById(`sound-label`);
+      const resetBtn = document.getElementById(`btn-reset-game`);
+      const fsLabel = document.getElementById(`fs-label`);
+      const sub = document.getElementById(`header-subtitle`);
+
+      if (sub) {
+        sub.textContent = `Desafío interactivo · ${QUESTIONS.length} preguntas · Tablero de ${appState.game ? (appState.game.goalCells || 30) : appState.setup.goalCells} casilleros`;
+      }
+      if (soundBtn && soundLabel) {
+        soundBtn.setAttribute(`aria-pressed`, appState.soundEnabled ? `true` : `false`);
+        soundLabel.textContent = appState.soundEnabled ? `Sonido: Sí` : `Sonido: No`;
+      }
+      if (resetBtn) {
+        resetBtn.style.display = appState.screen === `setup` ? `none` : `inline-flex`;
+      }
+      if (fsLabel) {
+        fsLabel.textContent = document.fullscreenElement ? `Salir pantalla` : `Pantalla completa`;
+      }
+      renderIcons();
+    }
+
+    function renderIcons() {
+      const soundWrap = document.getElementById(`sound-icon-wrap`);
+      const fsWrap = document.getElementById(`fs-icon-wrap`);
+      if (soundWrap) {
+        soundWrap.innerHTML = appState.soundEnabled
+          ? `<i data-lucide="volume-2" style="width:16px;height:16px;"></i>`
+          : `<i data-lucide="volume-x" style="width:16px;height:16px;"></i>`;
+      }
+      if (fsWrap) {
+        fsWrap.innerHTML = document.fullscreenElement
+          ? `<i data-lucide="minimize-2" style="width:16px;height:16px;"></i>`
+          : `<i data-lucide="maximize-2" style="width:16px;height:16px;"></i>`;
+      }
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderResumeBanner() {
+      const slot = document.getElementById(`resume-container`);
+      if (!slot) return;
+      if (!appState.game) {
+        slot.innerHTML = ``;
+        return;
+      }
+      const g = appState.game;
+      const leader = g.players.reduce((best, p) => (p.pos > best.pos ? p : best), g.players[0]);
+      slot.innerHTML = `
+        <div class="resume-banner">
+          <div>
+            <span class="label-kicker" style="margin:0;">Partida en curso guardada</span>
+            <strong>${g.players.length} participante(s) · Líder: ${escapeHtml(leader.name)} (casillero ${leader.pos}/${g.goalCells || 30})</strong>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
+            <button type="button" class="btn btn-primary" onclick="resumeSavedGame()">Reanudar partida</button>
+            <button type="button" class="btn btn-soft" onclick="discardSavedGame()">Descartar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSetupUI() {
+      renderResumeBanner();
+
+      document.querySelectorAll(`[data-pcount]`).forEach(btn => {
+        const val = Number(btn.getAttribute(`data-pcount`));
+        btn.classList.toggle(`active`, val === appState.setup.playerCount);
+      });
+      document.querySelectorAll(`[data-timer]`).forEach(btn => {
+        const val = Number(btn.getAttribute(`data-timer`));
+        btn.classList.toggle(`active`, val === appState.setup.timerSec);
+      });
+      document.querySelectorAll(`[data-diff]`).forEach(btn => {
+        const val = btn.getAttribute(`data-diff`);
+        btn.classList.toggle(`active`, val === appState.setup.difficulty);
+      });
+      document.querySelectorAll(`[data-order]`).forEach(btn => {
+        const val = btn.getAttribute(`data-order`);
+        btn.classList.toggle(`active`, val === appState.setup.deckOrder);
+      });
+      document.querySelectorAll(`[data-goal]`).forEach(btn => {
+        const val = Number(btn.getAttribute(`data-goal`));
+        btn.classList.toggle(`active`, val === appState.setup.goalCells);
+      });
+
+      const poolCount = getFilteredQuestionIndices().length;
+      const msgEl = document.getElementById(`setup-msg`);
+      if (msgEl) {
+        const diffTxt = appState.setup.difficulty === `all` ? `todas las dificultades` : `dificultad ${appState.setup.difficulty}`;
+        msgEl.textContent = `${poolCount} preguntas disponibles (${diffTxt}) · Opciones mezcladas`;
+      }
+
+      renderSetupPlayers();
+    }
+
+    function renderSetupPlayers() {
+      const container = document.getElementById(`players-setup-list`);
+      if (!container) return;
+      const count = appState.setup.playerCount;
+      let html = ``;
+
+      for (let i = 0; i < count; i++) {
+        const p = appState.setup.players[i] || DEFAULT_SETUP_PLAYERS[i];
+        const col = PLAYER_COLOR_TOKENS[i % 5];
+        const inputId = `player-name-${i}`;
+        html += `
+          <div class="player-setup-card">
+            <div class="player-setup-header">
+              <span class="player-color-dot" style="background:${col.main};"></span>
+              <strong style="font-size:var(--body-size);">Participante ${i + 1}</strong>
+              <span style="margin-left:auto;">${renderCharacterSVG(p.avatarId, `portrait`, 30)}</span>
+            </div>
+            <div>
+              <label class="input-label" for="${inputId}">Nombre del participante ${i + 1}</label>
+              <input
+                id="${inputId}"
+                type="text"
+                maxlength="22"
+                class="text-input"
+                value="${escapeAttr(p.name)}"
+                oninput="updatePlayerName(${i}, this.value)"
+              >
+            </div>
+            <div>
+              <span class="input-label">Personaje</span>
+              <div class="avatar-picker">
+                ${AVATARS.map(av => {
+                  const isSel = p.avatarId === av.id;
+                  return `
+                    <button
+                      type="button"
+                      class="avatar-opt ${isSel ? `selected` : ``}"
+                      onclick="selectPlayerAvatar(${i}, '${av.id}')"
+                      aria-label="Elegir personaje ${av.name} (${av.role})"
+                      aria-pressed="${isSel ? `true` : `false`}"
+                    >
+                      ${renderCharacterSVG(av.id, `portrait`, 24)}
+                      <span class="avatar-opt-name">${av.name}</span>
+                    </button>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderGameUI() {
+      const g = appState.game;
+      if (!g) return;
+      const activeP = g.players[g.currentPlayerIdx];
+      const col = PLAYER_COLOR_TOKENS[activeP.colorIdx % 5];
+
+      const hudAvatar = document.getElementById(`hud-avatar`);
+      const hudTurnLabel = document.getElementById(`hud-turn-label`);
+      const hudName = document.getElementById(`hud-player-name`);
+      const hudStreaks = document.getElementById(`hud-streaks`);
+
+      if (hudAvatar) {
+        hudAvatar.style.background = col.soft;
+        hudAvatar.innerHTML = renderCharacterSVG(activeP.avatarId, `token`, 38);
+      }
+      if (hudTurnLabel) {
+        hudTurnLabel.textContent = `Turno actual · Participante ${g.currentPlayerIdx + 1} de ${g.players.length}`;
+      }
+      if (hudName) {
+        hudName.textContent = `${activeP.name} — Casillero ${activeP.pos} / ${g.goalCells || 30}`;
+      }
+      if (hudStreaks) {
+        const hitDots = [0, 1, 2].map(n => `<span class="dot ${n < activeP.streakCorrect ? `hit` : ``}"></span>`).join(``);
+        const missDots = [0, 1, 2].map(n => `<span class="dot ${n < activeP.streakWrong ? `miss` : ``}"></span>`).join(``);
+        hudStreaks.innerHTML = `
+          <span class="pill-badge pill-green">Aciertos seguidos: <span class="streak-dots">${hitDots}</span></span>
+          <span class="pill-badge pill-red">Fallos seguidos: <span class="streak-dots">${missDots}</span></span>
+        `;
+      }
+
+      updateTimerDisplay();
+
+      const noticeSlot = document.getElementById(`turn-notice-slot`);
+      if (noticeSlot) {
+        noticeSlot.innerHTML = g.pendingNotice
+          ? `<div class="turn-notice" role="status"><i data-lucide="sparkles" style="width:16px;height:16px;"></i><span>${escapeHtml(g.pendingNotice)}</span></div>`
+          : ``;
+      }
+
+      const q = QUESTIONS[g.currentQuestionIndex];
+      const unitBadge = document.getElementById(`q-unit-badge`);
+      const diffBadge = document.getElementById(`q-diff-badge`);
+      const counterBadge = document.getElementById(`q-counter-badge`);
+      const qText = document.getElementById(`q-text`);
+      const optGrid = document.getElementById(`options-grid`);
+      const fbSlot = document.getElementById(`feedback-slot`);
+      const remBadge = document.getElementById(`deck-remaining-badge`);
+
+      if (unitBadge) unitBadge.textContent = q.topic;
+      if (diffBadge) diffBadge.textContent = `Dificultad: ${q.diff}`;
+      if (counterBadge) counterBadge.textContent = `Jugada ${g.questionsAnsweredCount + (g.turnResolved ? 0 : 1)}`;
+      if (remBadge) remBadge.textContent = `Mazo restante: ${Math.max(0, g.deckQueue.length - g.deckCursor - 1)} / ${g.deckQueue.length}`;
+      const letters = [`A`, `B`, `C`, `D`, `E`, `F`];
+      const chosenList = Array.isArray(g.selectedOptions) ? g.selectedOptions : [];
+      if (qText) {
+        qText.innerHTML = `${escapeHtml(q.q)} ${q.isMulti ? `<span class="pill-badge pill-sky" style="vertical-align:middle;margin-left:4px;">Selección múltiple (${q.ansList.length} correctas)</span>` : ``}`;
+      }
+      if (optGrid) {
+        optGrid.innerHTML = q.opts.map((optText, idx) => {
+          let cls = `opt-btn`;
+          const isRight = q.ansList.includes(idx);
+          const isChosen = chosenList.includes(idx);
+          if (g.turnResolved) {
+            if (isRight) cls += ` is-correct`;
+            else if (isChosen) cls += ` is-wrong`;
+            else cls += ` is-dimmed`;
+          } else if (isChosen) {
+            cls += ` is-selected`;
+          }
+          return `
+            <button
+              type="button"
+              class="${cls}"
+              ${g.turnResolved ? `disabled` : ``}
+              onclick="toggleOrSelectAnswer(${idx})"
+            >
+              <span class="opt-letter">${letters[idx]}</span>
+              <span>${escapeHtml(optText)}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      if (fbSlot) {
+        if (!g.turnResolved && q.isMulti) {
+          fbSlot.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);padding-top:var(--space-xs);">
+              <span class="pill-badge pill-grape">Seleccionadas: ${chosenList.length}</span>
+              <button type="button" class="btn btn-primary" ${chosenList.length === 0 ? `disabled` : ``} onclick="confirmMultiAnswer()">
+                Confirmar selección (${chosenList.map(i => letters[i]).join(`, `) || `—`})
+              </button>
+            </div>
+          `;
+        } else if (g.turnResolved && g.lastOutcome) {
+          const out = g.lastOutcome;
+          const fbCls = out.isCorrect ? `fb-correct` : `fb-wrong`;
+          const iconName = out.isCorrect ? `check-circle-2` : `x-circle`;
+          const nextBtnText = out.reachedGoal
+            ? `¡Ver Graduación y Título!`
+            : (out.repeatTurn ? `¡Jugar mi turno extra!` : `Siguiente turno →`);
+          const correctLettersStr = q.ansList.map(i => letters[i]).join(`, `);
+
+          fbSlot.innerHTML = `
+            <div class="feedback-banner ${fbCls}" role="status">
+              <p class="feedback-title">
+                <i data-lucide="${iconName}" style="width:18px;height:18px;"></i>
+                <span>${escapeHtml(out.headline)}</span>
+              </p>
+              <p class="feedback-exp"><strong>${escapeHtml(out.detail)}</strong> ${escapeHtml(q.exp)}</p>
+              <div class="feedback-actions">
+                <span class="pill-badge ${out.isCorrect ? `pill-green` : `pill-red`}">
+                  ${q.ansList.length > 1 ? `Opciones correctas` : `Opción correcta`}: ${correctLettersStr}
+                </span>
+                <button type="button" class="btn btn-primary" onclick="advanceTurn()">
+                  ${nextBtnText}
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          fbSlot.innerHTML = ``;
+        }
+      }
+
+      const boardGoalTitle = document.getElementById(`board-goal-title`);
+      if (boardGoalTitle) boardGoalTitle.textContent = `Camino de ${g.goalCells || 30} casilleros`;
+      renderBoardTracks();
+      renderIcons();
+    }
+
+    function renderBoardTracks() {
+      const g = appState.game;
+      const stack = document.getElementById(`tracks-stack`);
+      if (!g || !stack) return;
+
+      const pCount = g.players.length;
+      stack.setAttribute(`data-players`, String(pCount));
+
+      // Shrink token and icon sizes proportionally when more players are on screen
+      const tokenSize = pCount <= 2 ? 22 : (pCount === 3 ? 18 : (pCount === 4 ? 15 : 13));
+      const metaIconSize = pCount <= 2 ? 18 : (pCount === 3 ? 15 : (pCount === 4 ? 13 : 11));
+
+      stack.innerHTML = g.players.map((p, idx) => {
+        const isActive = idx === g.currentPlayerIdx;
+        const col = PLAYER_COLOR_TOKENS[p.colorIdx % 5];
+        const statusPill = p.skipNextTurn
+          ? `<span class="pill-badge pill-warning">Pierde próximo turno</span>`
+          : (p.streakCorrect === 2
+              ? `<span class="pill-badge pill-sky">¡A 1 de repetir!</span>`
+              : ``);
+
+        let cellsHtml = ``;
+        const goalTarget = g.goalCells || 30;
+        for (let c = 0; c <= goalTarget; c++) {
+          const isCurrent = p.pos === c;
+          const isGoal = c === goalTarget;
+          const isStart = c === 0;
+          const isPassed = c > 0 && c < p.pos;
+
+          let cellCls = `cell`;
+          if (isStart) cellCls += ` start-cell`;
+          if (isPassed) cellCls += ` passed`;
+          if (isGoal) cellCls += ` goal-cell`;
+          if (isCurrent) cellCls += ` current-cell`;
+
+          let inner = `<span class="cell-num">${isStart ? `INICIO` : c}</span>`;
+          if (isCurrent && isGoal) {
+            inner = `
+              <div class="token-wrap">${renderCharacterSVG(p.avatarId, `graduate`, tokenSize + 4)}</div>
+              <span class="cell-num">${goalTarget}</span>
+            `;
+          } else if (isCurrent) {
+            inner = `
+              <div class="token-wrap">${renderCharacterSVG(p.avatarId, `token`, tokenSize)}</div>
+              <span class="cell-num">${c}</span>
+            `;
+          } else if (isGoal) {
+            inner = `
+              <div style="display:grid;place-items:center;">${renderMetaGraduateIcon(metaIconSize)}</div>
+              <span class="cell-num">${pCount >= 4 ? goalTarget : `${goalTarget} META`}</span>
+            `;
+          }
+
+          cellsHtml += `<div class="${cellCls}" title="${isStart ? `Salida` : `Casillero ${c}`}">${inner}</div>`;
+        }
+
+        return `
+          <div class="player-track-card ${isActive ? `is-active` : ``}">
+            <div class="track-meta">
+              <div class="track-player-badge">
+                <span class="player-color-dot" style="background:${col.main};"></span>
+                <span>${escapeHtml(p.name)}</span>
+                ${isActive ? `<span class="pill-badge pill-pink">En turno</span>` : ``}
+                ${statusPill}
+              </div>
+              <div class="track-stats-group">
+                <span class="pill-badge pill-grape">${p.pos} / ${goalTarget}</span>
+                <span class="pill-badge pill-green">${p.totalCorrect} OK</span>
+                <span class="pill-badge pill-red">${p.totalWrong} Err</span>
+              </div>
+            </div>
+            <div class="cells-grid" style="grid-template-columns: repeat(${goalTarget === 10 ? 11 : (goalTarget === 20 ? 11 : 16)}, minmax(0, 1fr));" aria-label="Tablero de ${goalTarget} casilleros de ${escapeAttr(p.name)}">
+              ${cellsHtml}
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function renderVictoryUI() {
+      const g = appState.game;
+      if (!g || g.winnerIdx === null) return;
+      const winner = g.players[g.winnerIdx];
+
+      const stage = document.getElementById(`victory-avatar-stage`);
+      const headline = document.getElementById(`victory-headline`);
+      const goalTarget = g.goalCells || 30;
+      const vKicker = document.getElementById(`victory-kicker`);
+      if (vKicker) vKicker.textContent = `¡Llegada al casillero ${goalTarget}!`;
+      const summary = document.getElementById(`victory-summary`);
+      const standings = document.getElementById(`standings-list`);
+      const confetti = document.getElementById(`confetti-layer`);
+
+      if (stage) {
+        stage.innerHTML = renderCharacterSVG(winner.avatarId, `graduate`, 160);
+      }
+      if (headline) {
+        headline.innerHTML = `¡Graduación exitosa, <em>${escapeHtml(winner.name)}</em>!`;
+      }
+      if (summary) {
+        const totalTries = winner.totalCorrect + winner.totalWrong;
+        const pct = totalTries > 0 ? Math.round((winner.totalCorrect / totalTries) * 100) : 100;
+        summary.textContent = `${winner.name} alcanzó el casillero ${goalTarget} y recibió su título universitario con ${winner.totalCorrect} aciertos (${pct}% de efectividad).`;
+      }
+
+      if (standings) {
+        const sorted = [...g.players].sort((a, b) => {
+          if (b.pos !== a.pos) return b.pos - a.pos;
+          return b.totalCorrect - a.totalCorrect;
+        });
+        standings.innerHTML = sorted.map((p, rank) => {
+          const tries = p.totalCorrect + p.totalWrong;
+          const acc = tries > 0 ? Math.round((p.totalCorrect / tries) * 100) : 0;
+          const isWin = p.id === winner.id;
+          return `
+            <div class="standing-row ${isWin ? `winner` : ``}">
+              <div style="display:flex;align-items:center;gap:var(--space-xs);">
+                <span class="pill-badge ${isWin ? `pill-green` : `pill-grape`}">#${rank + 1}</span>
+                ${renderCharacterSVG(p.avatarId, isWin ? `graduate` : `token`, 28)}
+                <strong>${escapeHtml(p.name)}</strong>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <span class="pill-badge pill-sky">Casillero ${p.pos}/${goalTarget}</span>
+                <span class="pill-badge pill-green">${p.totalCorrect} aciertos</span>
+                <span class="pill-badge pill-grape">${acc}% precisión</span>
+              </div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      if (confetti) {
+        const colors = [`var(--primary)`, `var(--secondary)`, `var(--tertiary)`, `var(--positive)`, `var(--data-4)`];
+        let dots = ``;
+        for (let i = 0; i < 24; i++) {
+          const left = ((i * 19) % 96) + 2;
+          const delay = ((i * 0.17) % 2.2).toFixed(2);
+          const col = colors[i % colors.length];
+          dots += `<span class="confetti-piece" style="left:${left}%;top:-10px;background:${col};animation-delay:${delay}s;"></span>`;
+        }
+        confetti.innerHTML = dots;
+      }
+    }
+
+    /* =========================================================
+       8. UTILITIES & BOOTSTRAP
+    ========================================================= */
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    document.addEventListener(`fullscreenchange`, () => {
+      renderTopbarControls();
+    });
+
+    document.addEventListener(`keydown`, (ev) => {
+      if (appState.screen !== `game` || !appState.game) return;
+      const g = appState.game;
+      if (!g.turnResolved) {
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, 'a': 0, 'b': 1, 'c': 2, 'd': 3, 'e': 4, 'f': 5 };
+        const mapped = keyMap[ev.key.toLowerCase()];
+        if (typeof mapped === `number`) {
+          ev.preventDefault();
+          toggleOrSelectAnswer(mapped);
+        } else if (ev.key === `Enter` && QUESTIONS[g.currentQuestionIndex].isMulti && Array.isArray(g.selectedOptions) && g.selectedOptions.length > 0) {
+          ev.preventDefault();
+          confirmMultiAnswer();
+        }
+      } else if (ev.key === `Enter`) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : ``;
+        if (activeTag !== `BUTTON`) {
+          ev.preventDefault();
+          advanceTurn();
+        }
+      }
+    });
+
+    async function initApp() {
+      await loadInitialState();
+
+      if (appState.screen === `victory` && appState.game && appState.game.winnerIdx !== null) {
+        switchScreen(`victory`);
+        renderVictoryUI();
+      } else if (appState.screen === `game` && appState.game) {
+        switchScreen(`game`);
+        renderGameUI();
+        if (!appState.game.turnResolved) {
+          startTurnTimer();
+        }
+      } else {
+        appState.screen = `setup`;
+        switchScreen(`setup`);
+        renderSetupUI();
+      }
+
+      renderTopbarControls();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {}
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
