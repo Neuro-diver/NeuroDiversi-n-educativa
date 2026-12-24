@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroDIversión educativa | Plataforma de Juegos HTML</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        .letter-tile {
+            font-family: 'Fredoka', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.45rem;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+        .letter-tile:hover {
+            transform: translateY(-3px) scale(1.07);
+        }
+        .no-copy {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- BLOQUEO POR PESTAÑA DUPLICADA -->
+    <div id="duplicate-tab-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/95 backdrop-blur-md p-6">
+        <div class="max-w-md w-full bg-slate-900 border border-amber-500/50 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto font-extrabold text-xl">!</div>
+            <h2 class="text-lg font-extrabold text-white">Sesión activa en otra pestaña</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Detectamos que tu cuenta ya tiene una sesión abierta en este navegador. Para evitar uso simultáneo, esta pestaña quedó pausada.
+            </p>
+            <button type="button" onclick="takeOverSessionHere()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+                Usar aquí y pausar la otra pestaña
+            </button>
+        </div>
+    </div>
+
+    <!-- HEADER SUPERIOR -->
+    <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="navigateTo('careers')" class="flex items-center gap-2.5 text-left focus:outline-none group cursor-pointer">
+                <div id="header-logo-blocks" class="flex flex-wrap items-center gap-0.5 sm:gap-1"></div>
+                <span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-sky-400 font-bold text-xs tracking-wider uppercase">
+                    educativa
+                </span>
+            </button>
+
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div id="header-user-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="header-user-email" class="text-white font-semibold"></span>
+                    <button type="button" onclick="logoutStudent()" class="ml-1 text-rose-400 hover:text-rose-300 font-bold cursor-pointer">Salir</button>
+                </div>
+                <button type="button" id="btn-open-login" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold transition-all cursor-pointer">
+                    Ingresar / Registrarse
+                </button>
+                <button type="button" onclick="openCreatorModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 hover:text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                    <span>Panel Creador</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <nav id="breadcrumb-bar" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-400 mb-6 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-xl"></nav>
+
+        <!-- NIVEL 1: CARRERAS -->
+        <section id="view-careers" class="space-y-8">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-10 shadow-xl">
+                <div class="max-w-4xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-5">
+                        Validación conectada a Supabase • Códigos de un solo uso
+                    </div>
+                    <div class="mb-5">
+                        <div id="hero-logo-blocks" class="flex flex-wrap items-center gap-1 sm:gap-1.5 mb-2"></div>
+                        <span class="inline-block text-base sm:text-xl font-extrabold tracking-widest uppercase text-sky-400">educativa</span>
+                    </div>
+                    <h1 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
+                        Estudiá practicando con simuladores y juegos HTML interactivos
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
+                        Iniciá sesión con tu correo para vincular tus carpetas desbloqueadas, canjear tu código de un solo uso (por ejemplo <strong>TEST-HIG2-001</strong> en Higiene 2) y jugar con marca de agua de sesión.
+                    </p>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white mb-4">Seleccioná una Sección o Carrera</h2>
+                <div id="careers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- NIVEL 2: CARPETAS -->
+        <section id="view-subjects" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-6 rounded-2xl">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Carpetas disponibles</span>
+                    <h2 id="subject-view-title" class="text-xl sm:text-2xl font-extrabold text-white mt-1"></h2>
+                    <p id="subject-view-desc" class="text-sm text-slate-400 mt-1"></p>
+                </div>
+                <button type="button" onclick="navigateTo('careers')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-700 cursor-pointer shrink-0">
+                    Volver a Inicio
+                </button>
+            </div>
+            <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- NIVEL 3: VISOR -->
+        <section id="view-viewer" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">CARPETA DESBLOQUEADA</span>
+                        <span id="viewer-license-badge" class="text-xs font-mono text-slate-400"></span>
+                    </div>
+                    <h2 id="viewer-subject-title" class="text-xl font-extrabold text-white mt-1.5"></h2>
+                </div>
+                <button type="button" id="btn-back-subjects" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-700 cursor-pointer shrink-0">
+                    Volver a Carpetas
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-3">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Juegos HTML en esta carpeta</h3>
+                        <div id="games-list-container" class="space-y-2.5"></div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 text-xs text-slate-300 space-y-1.5">
+                        <p class="font-bold text-amber-400">Protección de sesión local activa</p>
+                        <p class="text-slate-400 leading-relaxed">
+                            Bloqueo de pestaña duplicada en este navegador y marca de agua con correo, ID de sesión y hora.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div id="protected-stage" class="no-copy relative rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl">
+                        <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+                            <span id="active-game-title" class="text-xs sm:text-sm font-bold text-white truncate"></span>
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 text-sky-400 border border-slate-800">HTML5 SANDBOX</span>
+                        </div>
+                        <div class="relative w-full h-[500px] bg-slate-950">
+                            <iframe id="game-sandbox-iframe" sandbox="allow-scripts allow-same-origin" class="w-full h-full border-0 block"></iframe>
+                            <div class="pointer-events-none absolute inset-0 overflow-hidden flex flex-col justify-between p-6 opacity-25 select-none z-10">
+                                <div class="flex justify-between items-center -rotate-6">
+                                    <span class="wm-label text-xs font-mono font-bold text-white bg-black/50 px-2 py-1 rounded"></span>
+                                    <span class="wm-label text-xs font-mono font-bold text-white bg-black/50 px-2 py-1 rounded"></span>
+                                </div>
+                                <div class="text-center -rotate-12">
+                                    <span class="wm-label text-sm sm:text-base font-mono font-extrabold text-white bg-black/50 px-3 py-1.5 rounded"></span>
+                                </div>
+                                <div class="flex justify-between items-center -rotate-6">
+                                    <span class="wm-label text-xs font-mono font-bold text-white bg-black/50 px-2 py-1 rounded"></span>
+                                    <span class="wm-label text-xs font-mono font-bold text-white bg-black/50 px-2 py-1 rounded"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL LOGIN / REGISTRO ALUMNO -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="auth-modal-title" class="font-bold text-white text-base">Iniciar sesión</h3>
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800">
+                    <button type="button" id="tab-auth-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-xs cursor-pointer">
+                        Iniciar sesión
+                    </button>
+                    <button type="button" id="tab-auth-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-300 hover:text-white font-semibold text-xs cursor-pointer">
+                        Registrarse
+                    </button>
+                </div>
+                <div id="auth-name-group" class="hidden">
+                    <label class="block text-xs text-slate-400 mb-1">Nombre y apellido</label>
+                    <input type="text" id="auth-name-input" placeholder="Ej: Juan Pérez" oninput="clearAuthError()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Correo electrónico</label>
+                    <input type="email" id="login-email-input" placeholder="alumno@ejemplo.com" oninput="clearAuthError()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Contraseña</label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="auth-password-input" placeholder="Mínimo 6 caracteres" oninput="clearAuthError()" class="w-full pr-11 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-sky-500 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('auth-password-input', 'eye-pw-main')" aria-label="Mostrar u ocultar contraseña" class="absolute right-2.5 text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+                            <svg id="eye-pw-main" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="auth-password-confirm-group" class="hidden">
+                    <label class="block text-xs text-slate-400 mb-1">Repetir contraseña</label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="auth-password-confirm-input" placeholder="Repetí tu contraseña" oninput="clearAuthError()" class="w-full pr-11 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-sky-500 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('auth-password-confirm-input', 'eye-pw-confirm')" aria-label="Mostrar u ocultar repetición de contraseña" class="absolute right-2.5 text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+                            <svg id="eye-pw-confirm" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="auth-error-banner" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-semibold flex items-center gap-2" role="alert">
+                    <span class="w-4 h-4 rounded-full bg-rose-500 text-slate-950 font-black flex items-center justify-center shrink-0">!</span>
+                    <span id="auth-error-text"></span>
+                </div>
+                <p id="auth-helper-text" class="text-xs text-slate-400">
+                    La validación de códigos de un solo uso se realiza contra tu base de Supabase.
+                </p>
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <button type="button" onclick="openForgotPasswordModal()" class="text-sky-400 hover:text-sky-300 font-semibold cursor-pointer">
+                        ¿Olvidaste tu contraseña?
+                    </button>
+                    <button type="button" id="btn-resend-confirm" onclick="resendConfirmationEmail()" class="hidden text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer">
+                        Reenviar confirmación
+                    </button>
+                </div>
+                <div id="auth-info-banner" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 text-xs font-medium" role="status"></div>
+                <button type="button" id="btn-auth-submit" onclick="submitStudentAuth()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm cursor-pointer">
+                    Entrar a mi cuenta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RECUPERAR / CAMBIAR CONTRASEÑA -->
+    <div id="recovery-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="recovery-modal-title" class="font-bold text-white text-base">Recuperar contraseña</h3>
+                <button type="button" onclick="closeRecoveryModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="recovery-request-step" class="space-y-3">
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Ingresá tu correo registrado y te enviaremos un enlace de validación para cambiar tu contraseña.
+                    </p>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Correo electrónico</label>
+                        <input type="email" id="recovery-email-input" placeholder="alumno@ejemplo.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-sky-500 focus:outline-none">
+                    </div>
+                    <button type="button" id="btn-send-recovery" onclick="sendPasswordResetEmail()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm cursor-pointer">
+                        Enviar correo de recuperación
+                    </button>
+                </div>
+                <div id="recovery-update-step" class="hidden space-y-3">
+                    <p class="text-xs text-emerald-300 leading-relaxed">
+                        Enlace validado. Escribí tu nueva contraseña para actualizar tu cuenta.
+                    </p>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Nueva contraseña (mínimo 6 caracteres)</label>
+                        <input type="password" id="recovery-new-password-input" placeholder="Nueva contraseña" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Repetir nueva contraseña</label>
+                        <input type="password" id="recovery-confirm-password-input" placeholder="Repetir contraseña" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-sky-500 focus:outline-none">
+                    </div>
+                    <button type="button" id="btn-update-password" onclick="submitNewPassword()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer">
+                        Guardar nueva contraseña
+                    </button>
+                </div>
+                <div id="recovery-feedback" class="hidden px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHECKOUT -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl my-auto">
+            <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="checkout-modal-header" class="font-bold text-white text-base">Contrato de Licencia y Condiciones</h3>
+                <button type="button" onclick="closeCheckoutModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+
+            <div id="checkout-step-terms" class="p-6 space-y-5">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex justify-between items-start gap-2">
+                    <div>
+                        <span class="text-xs text-slate-400">Carpeta seleccionada:</span>
+                        <h4 id="terms-subject-name" class="font-bold text-white text-sm sm:text-base"></h4>
+                    </div>
+                    <span id="terms-subject-price" class="text-lg font-extrabold text-emerald-400"></span>
+                </div>
+                <div class="h-48 overflow-y-auto p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-3 leading-relaxed">
+                    <p class="font-bold text-white">1. LICENCIA PERSONAL E INTRANSFERIBLE:</p>
+                    <p>El presente contrato regula el acceso a los juegos educativos ejecutables en HTML5 de la plataforma <strong>NeuroDIversión educativa</strong>, propiedad intelectual de <strong class="author-name-text">Emiliano David Caserta</strong>. El pago otorga una licencia de uso personal exclusivamente dentro de este entorno web.</p>
+
+                    <p class="font-bold text-white">2. PROHIBICIÓN DE COPIA, EXTRACCIÓN O REVENTA:</p>
+                    <p>Queda estrictamente prohibido copiar, descargar, descompilar, compartir el enlace/código o grabar el contenido para distribuirlo a terceros sin autorización escrita del autor (Ley 11.723 de Propiedad Intelectual).</p>
+
+                    <p class="font-bold text-amber-400">3. EXENCIÓN DE RESPONSABILIDAD POR CAMBIOS NORMATIVOS Y LEGISLATIVOS:</p>
+                    <p>Los simuladores y trivias fueron desarrollados con fines exclusivamente didácticos en base a la legislación vigente al momento de su publicación. El Autor queda expresamente eximido de responsabilidad ante reformas legislativas, derogaciones de decretos, nuevas resoluciones técnicas o cambios de criterio normativo posteriores a la creación del juego.</p>
+
+                    <p class="font-bold text-white">4. ACCESO DIGITAL:</p>
+                    <p>Una vez acreditado el pago en Mercado Pago, se habilita el acceso a la carpeta en la cuenta del comprador mediante su código personal, sin derecho a reembolso por tratarse de software digital consumible.</p>
+
+                    <p class="font-bold text-sky-400">5. REPORTE DE FALLAS O ERRORES TÉCNICOS:</p>
+                    <p>Por cualquier falla, error o inconveniente detectado en los juegos, podés reportarlo enviando un correo a <strong class="text-white">emy_caserta@hotmail.com.ar</strong>. Dicho reporte será utilizado únicamente para revisar y corregir el funcionamiento del juego, sin que esto genere derecho a devolución ni reembolso del dinero abonado.</p>
+                </div>
+                <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-colors">
+                    <input type="checkbox" id="accept-terms-checkbox" onchange="toggleProceedToMP()" class="mt-0.5 w-4 h-4 rounded border-slate-600 text-sky-500 focus:ring-sky-500 bg-slate-900">
+                    <span class="text-xs text-slate-200 leading-snug">
+                        He leído y acepto los <strong>Términos y Condiciones y el Contrato de Licencia</strong>, incluyendo la exención por cambios normativos futuros.
+                    </span>
+                </label>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeCheckoutModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold cursor-pointer">Cancelar</button>
+                    <button type="button" id="btn-proceed-mp" disabled onclick="goToMercadoPagoStep()" class="px-5 py-2.5 rounded-xl bg-sky-500 text-white text-xs sm:text-sm font-bold opacity-40 cursor-not-allowed transition-all">Continuar a Mercado Pago</button>
+                </div>
+            </div>
+
+            <div id="checkout-step-mp" class="hidden p-6 space-y-5">
+                <div class="rounded-xl bg-[#009EE3]/10 border border-[#009EE3]/40 p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#009EE3] text-white font-black flex items-center justify-center text-sm shadow">MP</div>
+                        <div>
+                            <p class="text-sm font-bold text-white">Pago con Mercado Pago</p>
+                            <p class="text-xs text-sky-300">Pesos argentinos (ARS)</p>
+                        </div>
+                    </div>
+                    <span id="mp-amount-badge" class="text-lg font-extrabold text-white"></span>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Concepto:</span>
+                        <span id="mp-concept-text" class="text-white font-semibold text-right"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Titular receptor:</span>
+                        <span class="text-white font-semibold author-name-text">Emiliano David Caserta</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Alias Mercado Pago:</span>
+                        <span id="mp-alias-text" class="text-[#009EE3] font-mono font-bold"></span>
+                    </div>
+                    <div class="pt-2">
+                        <a id="mp-pay-url" href="#" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 rounded-xl bg-[#009EE3] hover:bg-[#0082bd] text-white font-bold transition-colors">
+                            1. Abrir Link de Pago en Mercado Pago
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                    <label class="block text-xs text-slate-300 font-semibold">2. Ingresá tu código de desbloqueo de un solo uso:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="unlock-code-input" placeholder="TEST-HIG2-001" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase focus:border-emerald-500 focus:outline-none">
+                        <button type="button" id="btn-verify-code" onclick="verifyUnlockCode()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors cursor-pointer">Activar</button>
+                    </div>
+                </div>
+                <div class="flex justify-between pt-1">
+                    <button type="button" onclick="backToTermsStep()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Volver al Contrato</button>
+                    <button type="button" onclick="closeCheckoutModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PANEL DEL CREADOR -->
+    <div id="creator-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto">
+            <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-white text-base">Panel del Creador • NeuroDIversión educativa</h3>
+                <button type="button" onclick="closeCreatorModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 space-y-6 text-sm max-h-[82vh] overflow-y-auto">
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">1. Identidad del Autor y Cobros</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Nombre del Autor:</label>
+                            <input type="text" id="input-author-name" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Alias Mercado Pago:</label>
+                            <input type="text" id="input-mp-alias" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveCreatorSettings()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs cursor-pointer">Guardar Cambios</button>
+                </div>
+                <hr class="border-slate-800">
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Agregar Carpeta y Juego HTML</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Carrera:</label>
+                            <select id="select-new-career" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Precio (ARS $):</label>
+                            <input type="number" id="input-new-price" value="39000" step="0.01" min="1" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Código respaldo offline (opcional):</label>
+                            <input type="text" id="input-new-code" placeholder="NEURO-DEMO" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono uppercase">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Nombre de la Carpeta:</label>
+                            <input type="text" id="input-new-subject" placeholder="Ej: Ergonomía" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Título del Juego HTML:</label>
+                            <input type="text" id="input-new-game-title" placeholder="Ej: Mi Juego HTML" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Link de Pago Mercado Pago:</label>
+                        <input type="url" id="input-new-mp-link" placeholder="https://mpago.la/..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Ruta relativa del juego (o HTML de prueba):</label>
+                        <textarea id="input-new-game-html" rows="3" placeholder="Ej: juegos/ergo/juego.html" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 font-mono text-xs"></textarea>
+                    </div>
+                    <button type="button" onclick="createNewFolderWithGame()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs cursor-pointer">+ Crear Carpeta y Publicar Juego HTML</button>
+                </div>
+                <hr class="border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <div>
+                        <p class="font-bold text-white text-xs">Reiniciar Compras del Usuario Actual</p>
+                        <p class="text-xs text-slate-400">Vuelve a bloquear todas las carpetas para este correo.</p>
+                    </div>
+                    <button type="button" onclick="resetAllPurchases()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 font-bold text-xs shrink-0 cursor-pointer">Reiniciar Compras</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-950 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="text-xs sm:text-sm text-slate-300">
+                © 2026 <strong class="text-white">NeuroDIversión educativa</strong> — Creado y registrado por <strong class="text-sky-400 author-name-text">Emiliano David Caserta</strong>. Todos los derechos reservados.
+            </p>
+            <span class="text-xs text-slate-500">Protegido bajo Ley 11.723 • Contenido Didáctico Interactivo</span>
+        </div>
+    </footer>
+
+    <script>
+        // Configuración de Supabase (pegá tu clave pública publishable de API Keys)
+        const SUPABASE_URL = 'https://ngtqiflmnnzojjntuhtb.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6YdCEvUX8jxDmf81R5FYmg_qVZIH8ug';
+
+        const DEMO_UNLOCK_CODE = 'NEURO-DEMO';
+        const DEFAULT_CATALOG = [
+            {
+                id: 'car-hys',
+                title: 'Tecnicatura en Higiene y Seguridad en el Trabajo',
+                badge: 'Tecnicatura',
+                description: 'Carpetas por materia con juegos HTML enlazados desde subcarpetas locales.',
+                subjects: [
+                    { id: 'sub-hig2', title: 'Higiene 2', description: 'Camino a la meta de Higiene 2.', price: 39000, mpLink: 'https://mpago.la/2UcTb5C', games: [{ id: 'g-hig2-1', title: 'Camino a la meta — Higiene 2', fileName: 'Higiene2.html', url: 'juegos/hig2/Higiene2.html' }] },
+                    { id: 'sub-seg3', title: 'Seguridad 3', description: 'Camino a la meta de Seguridad 3.', price: 39000, mpLink: 'https://mpago.la/2UcTb5C', games: [{ id: 'g-seg3-1', title: 'Camino a la meta — Seguridad 3', fileName: 'seguridad3.html', url: 'juegos/seg3/seguridad3.html' }] },
+                    { id: 'sub-cont', title: 'Control de la Contaminación', description: 'Camino a la meta de Control de la Contaminación.', price: 39000, mpLink: 'https://mpago.la/2UcTb5C', games: [{ id: 'g-cont-1', title: 'Camino a la meta — Control de la Contaminación', fileName: 'control.html', url: 'juegos/cont/control.html' }] }
+                ]
+            },
+            {
+                id: 'car-der',
+                title: 'Derecho',
+                badge: 'Derecho',
+                description: 'Carpeta de Derecho lista para tus trivias y simuladores.',
+                subjects: [{ id: 'sub-der1', title: 'Derecho', description: 'Carpeta lista para cargar tus juegos HTML de Derecho.', price: 39000, mpLink: 'https://mpago.la/2UcTb5C', games: [] }]
+            },
+            {
+                id: 'car-avent',
+                title: 'Juego de aventura H y S',
+                badge: 'Aventura',
+                description: 'Carpeta protegida con audio externo en juegos/avent/audio/.',
+                subjects: [{ id: 'sub-avent', title: 'Juego de aventura H y S', description: 'Aventura interactiva de Higiene y Seguridad con sonidos externos.', price: 39000, mpLink: 'https://mpago.la/2UcTb5C', games: [{ id: 'g-avent-1', title: 'Último — La Murga', fileName: 'ultimo_la_merga.html', url: 'juegos/avent/ultimo_la_merga.html' }] }]
+            },
+            {
+                id: 'car-futbol',
+                title: 'Trivia fútbol',
+                badge: 'Trivia',
+                description: 'Trivia futbolera con efectos de sonido en juegos/futbol/.',
+                subjects: [{ id: 'sub-futbol', title: 'Trivia fútbol', description: 'Preguntas y trivia de fútbol con audio en la misma carpeta.', price: 39000, mpLink: 'https://mpago.la/2UcTb5C', games: [{ id: 'g-futbol-1', title: 'Futboleando 2 v3', fileName: 'futbolero.html', url: 'juegos/futbol/futbolero.html' }] }]
+            }
+        ];
+
+        const tabSessionId = 'TAB-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+        const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('nd_session_channel') : null;
+
+        let appState = {
+            catalog: [],
+            unlockedByUser: {},
+            customCodes: {},
+            authorName: 'Emiliano David Caserta',
+            mpAlias: 'neuro.diver.mp',
+            userEmail: '',
+            view: 'careers',
+            selectedCareerId: null,
+            selectedSubjectId: null,
+            selectedGameId: null,
+            checkoutSubject: null
+        };
+
+        function formatPriceARS(val) {
+            return Number(val).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function getCurrentUnlockedIds() {
+            if (!appState.userEmail) return [];
+            return appState.unlockedByUser[appState.userEmail.toLowerCase()] || [];
+        }
+
+        function loadAppState() {
+            try {
+                const catalogVer = localStorage.getItem('nd_v8_catalog_ver');
+                if (catalogVer !== '39000_v3') {
+                    localStorage.removeItem('nd_v8_catalog');
+                    localStorage.setItem('nd_v8_catalog_ver', '39000_v3');
+                }
+                const savedCatalog = localStorage.getItem('nd_v8_catalog');
+                const savedUnlocked = localStorage.getItem('nd_v8_unlocked_by_user');
+                const savedCodes = localStorage.getItem('nd_v8_custom_codes');
+                const savedAuthor = localStorage.getItem('nd_v8_author');
+                const savedAlias = localStorage.getItem('nd_v8_alias');
+                const savedEmail = sessionStorage.getItem('nd_v8_current_email') || '';
+
+                appState.catalog = savedCatalog ? JSON.parse(savedCatalog) : JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+                appState.catalog.forEach(car => {
+                    (car.subjects || []).forEach(sub => {
+                        if (Number(sub.price) === 39900) sub.price = 39000;
+                    });
+                });
+                appState.unlockedByUser = savedUnlocked ? JSON.parse(savedUnlocked) : {};
+                appState.customCodes = savedCodes ? JSON.parse(savedCodes) : {};
+                if (savedAuthor) appState.authorName = savedAuthor;
+                if (savedAlias) appState.mpAlias = savedAlias;
+                appState.userEmail = savedEmail;
+            } catch (e) {
+                appState.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+            }
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem('nd_v8_catalog', JSON.stringify(appState.catalog));
+                localStorage.setItem('nd_v8_unlocked_by_user', JSON.stringify(appState.unlockedByUser));
+                localStorage.setItem('nd_v8_custom_codes', JSON.stringify(appState.customCodes));
+                localStorage.setItem('nd_v8_author', appState.authorName);
+                localStorage.setItem('nd_v8_alias', appState.mpAlias);
+                if (appState.userEmail) {
+                    sessionStorage.setItem('nd_v8_current_email', appState.userEmail);
+                } else {
+                    sessionStorage.removeItem('nd_v8_current_email');
+                }
+            } catch (e) {}
+        }
+
+        function renderUserHeader() {
+            const pill = document.getElementById('header-user-pill');
+            const loginBtn = document.getElementById('btn-open-login');
+            const emailEl = document.getElementById('header-user-email');
+            if (appState.userEmail) {
+                emailEl.textContent = appState.userEmail;
+                pill.classList.remove('hidden');
+                pill.classList.add('flex');
+                loginBtn.classList.add('hidden');
+            } else {
+                pill.classList.add('hidden');
+                pill.classList.remove('flex');
+                loginBtn.classList.remove('hidden');
+            }
+        }
+
+        let authMode = 'login';
+        const USERS_STORAGE_KEY = 'nd_v8_demo_users';
+        let supabaseClient = null;
+        let lastPendingEmail = '';
+
+        function initSupabaseClient() {
+            if (!window.supabase || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY === 'TU_PUBLISHABLE_KEY_AQUI') {
+                return null;
+            }
+            if (!supabaseClient) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                    auth: {
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: true
+                    }
+                });
+            }
+            return supabaseClient;
+        }
+
+        function loadDemoUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveDemoUsers(users) {
+            try {
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+            } catch (e) {}
+        }
+
+        function showAuthError(message, inputId = 'auth-password-input') {
+            const banner = document.getElementById('auth-error-banner');
+            const textEl = document.getElementById('auth-error-text');
+            if (banner && textEl) {
+                textEl.textContent = message;
+                banner.classList.remove('hidden');
+            }
+            const target = document.getElementById(inputId);
+            if (target) {
+                target.classList.remove('border-slate-700');
+                target.classList.add('border-rose-500');
+                target.focus();
+            }
+            showToast(message, 'error');
+        }
+
+        function showAuthInfo(message) {
+            const infoEl = document.getElementById('auth-info-banner');
+            if (infoEl) {
+                infoEl.textContent = message;
+                infoEl.classList.remove('hidden');
+            }
+            showToast(message, 'info');
+        }
+
+        function clearAuthError() {
+            const banner = document.getElementById('auth-error-banner');
+            const infoEl = document.getElementById('auth-info-banner');
+            if (banner) banner.classList.add('hidden');
+            if (infoEl) infoEl.classList.add('hidden');
+            ['login-email-input', 'auth-name-input', 'auth-password-input', 'auth-password-confirm-input'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.remove('border-rose-500');
+                    el.classList.add('border-slate-700');
+                }
+            });
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if (icon) {
+                icon.innerHTML = show
+                    ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>'
+                    : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+            }
+        }
+
+        function resetPasswordInputs() {
+            ['auth-password-input', 'auth-password-confirm-input'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.type = 'password';
+            });
+            const defaultEye = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+            ['eye-pw-main', 'eye-pw-confirm'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = defaultEye;
+            });
+        }
+
+        function switchAuthTab(mode) {
+            authMode = mode;
+            clearAuthError();
+            resetPasswordInputs();
+            const isRegister = mode === 'register';
+            const loginTab = document.getElementById('tab-auth-login');
+            const regTab = document.getElementById('tab-auth-register');
+            const titleEl = document.getElementById('auth-modal-title');
+            const submitBtn = document.getElementById('btn-auth-submit');
+
+            document.getElementById('auth-name-group').classList.toggle('hidden', !isRegister);
+            document.getElementById('auth-password-confirm-group').classList.toggle('hidden', !isRegister);
+
+            if (isRegister) {
+                titleEl.textContent = 'Crear cuenta de alumno';
+                submitBtn.textContent = 'Registrarme y confirmar correo';
+                regTab.className = 'py-2 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-xs cursor-pointer';
+                loginTab.className = 'py-2 rounded-lg text-slate-300 hover:text-white font-semibold text-xs cursor-pointer';
+            } else {
+                titleEl.textContent = 'Iniciar sesión';
+                submitBtn.textContent = 'Entrar a mi cuenta';
+                loginTab.className = 'py-2 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-xs cursor-pointer';
+                regTab.className = 'py-2 rounded-lg text-slate-300 hover:text-white font-semibold text-xs cursor-pointer';
+            }
+        }
+
+        function openLoginModal(defaultMode = 'login') {
+            switchAuthTab(defaultMode);
+            document.getElementById('login-email-input').value = appState.userEmail || lastPendingEmail || '';
+            document.getElementById('auth-password-input').value = '';
+            document.getElementById('auth-password-confirm-input').value = '';
+            document.getElementById('auth-name-input').value = '';
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLoginModal() {
+            clearAuthError();
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openForgotPasswordModal(isRecoveryCallback = false) {
+            closeLoginModal();
+            const modal = document.getElementById('recovery-modal');
+            const titleEl = document.getElementById('recovery-modal-title');
+            const reqStep = document.getElementById('recovery-request-step');
+            const updStep = document.getElementById('recovery-update-step');
+            const fb = document.getElementById('recovery-feedback');
+
+            fb.classList.add('hidden');
+            fb.textContent = '';
+            document.getElementById('recovery-email-input').value = appState.userEmail || lastPendingEmail || '';
+            document.getElementById('recovery-new-password-input').value = '';
+            document.getElementById('recovery-confirm-password-input').value = '';
+
+            if (isRecoveryCallback) {
+                titleEl.textContent = 'Establecer nueva contraseña';
+                reqStep.classList.add('hidden');
+                updStep.classList.remove('hidden');
+            } else {
+                titleEl.textContent = 'Recuperar contraseña';
+                reqStep.classList.remove('hidden');
+                updStep.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRecoveryModal() {
+            const modal = document.getElementById('recovery-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setRecoveryFeedback(msg, isError = false) {
+            const fb = document.getElementById('recovery-feedback');
+            fb.textContent = msg;
+            fb.className = isError
+                ? 'px-3.5 py-2.5 rounded-xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-semibold'
+                : 'px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 text-xs font-medium';
+            fb.classList.remove('hidden');
+        }
+
+        async function sendPasswordResetEmail() {
+            const email = document.getElementById('recovery-email-input').value.trim().toLowerCase();
+            if (!email || !email.includes('@')) {
+                setRecoveryFeedback('Ingresá un correo electrónico válido.', true);
+                return;
+            }
+            const sb = initSupabaseClient();
+            if (!sb) {
+                setRecoveryFeedback('Configurá Supabase para enviar correos de recuperación.', true);
+                return;
+            }
+            const btn = document.getElementById('btn-send-recovery');
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+            const redirectTo = window.location.origin && window.location.origin.startsWith('http')
+                ? window.location.origin + window.location.pathname
+                : undefined;
+            const { error } = await sb.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+            btn.disabled = false;
+            btn.textContent = 'Enviar correo de recuperación';
+
+            if (error) {
+                setRecoveryFeedback('No se pudo enviar el correo: ' + error.message, true);
+                return;
+            }
+            lastPendingEmail = email;
+            setRecoveryFeedback(`Te enviamos un enlace de recuperación a ${email}. Revisá tu bandeja y spam.`);
+        }
+
+        async function submitNewPassword() {
+            const pw = document.getElementById('recovery-new-password-input').value;
+            const pw2 = document.getElementById('recovery-confirm-password-input').value;
+            if (!pw || pw.length < 6) {
+                setRecoveryFeedback('La nueva contraseña debe tener al menos 6 caracteres.', true);
+                return;
+            }
+            if (pw !== pw2) {
+                setRecoveryFeedback('Las contraseñas no coinciden.', true);
+                return;
+            }
+            const sb = initSupabaseClient();
+            if (!sb) {
+                setRecoveryFeedback('No hay sesión activa de Supabase para actualizar la contraseña.', true);
+                return;
+            }
+            const btn = document.getElementById('btn-update-password');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+            const { error } = await sb.auth.updateUser({ password: pw });
+            btn.disabled = false;
+            btn.textContent = 'Guardar nueva contraseña';
+
+            if (error) {
+                setRecoveryFeedback('Error al actualizar contraseña: ' + error.message, true);
+                return;
+            }
+            setRecoveryFeedback('Contraseña actualizada correctamente. Ya podés usar tu cuenta.');
+            setTimeout(() => closeRecoveryModal(), 1500);
+        }
+
+        async function resendConfirmationEmail() {
+            const email = (document.getElementById('login-email-input').value.trim() || lastPendingEmail || '').toLowerCase();
+            if (!email || !email.includes('@')) {
+                showAuthError('Ingresá el correo al que querés reenviar la confirmación.', 'login-email-input');
+                return;
+            }
+            const sb = initSupabaseClient();
+            if (!sb) {
+                showAuthError('Supabase no está configurado en esta página.');
+                return;
+            }
+            const btn = document.getElementById('btn-resend-confirm');
+            btn.disabled = true;
+            btn.textContent = 'Reenviando...';
+            const { error } = await sb.auth.resend({ type: 'signup', email });
+            btn.disabled = false;
+            btn.textContent = 'Reenviar confirmación';
+            if (error) {
+                showAuthError('No se pudo reenviar: ' + error.message);
+                return;
+            }
+            showAuthInfo(`Correo de confirmación reenviado a ${email}.`);
+        }
+
+        async function submitStudentAuth() {
+            clearAuthError();
+            const email = document.getElementById('login-email-input').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password-input').value;
+            const resendBtn = document.getElementById('btn-resend-confirm');
+            const submitBtn = document.getElementById('btn-auth-submit');
+
+            if (!email || !email.includes('@')) {
+                showAuthError('Ingresá un correo electrónico válido.', 'login-email-input');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showAuthError('La contraseña debe tener al menos 6 caracteres.', 'auth-password-input');
+                return;
+            }
+
+            const sb = initSupabaseClient();
+            if (sb) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = authMode === 'register' ? 'Registrando...' : 'Validando...';
+                lastPendingEmail = email;
+
+                if (authMode === 'register') {
+                    const name = document.getElementById('auth-name-input').value.trim();
+                    const confirmPw = document.getElementById('auth-password-confirm-input').value;
+                    if (!name) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Registrarme y confirmar correo';
+                        showAuthError('Completá tu nombre y apellido.', 'auth-name-input');
+                        return;
+                    }
+                    if (password !== confirmPw) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Registrarme y confirmar correo';
+                        showAuthError('Las contraseñas no coinciden.', 'auth-password-confirm-input');
+                        return;
+                    }
+                    const redirectTo = window.location.origin && window.location.origin.startsWith('http')
+                        ? window.location.origin + window.location.pathname
+                        : undefined;
+                    const { data, error } = await sb.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { full_name: name },
+                            ...(redirectTo ? { emailRedirectTo: redirectTo } : {})
+                        }
+                    });
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Registrarme y confirmar correo';
+
+                    if (error) {
+                        showAuthError('Error en el registro: ' + error.message, 'login-email-input');
+                        return;
+                    }
+                    if (resendBtn) resendBtn.classList.remove('hidden');
+                    if (data && data.session && data.user && data.user.email_confirmed_at) {
+                        appState.userEmail = email;
+                        saveAppState();
+                        renderUserHeader();
+                        claimActiveTabLock();
+                        closeLoginModal();
+                        showToast(`Cuenta confirmada y sesión iniciada como ${email}`, 'success');
+                    } else {
+                        showAuthInfo(`Te enviamos un correo de confirmación a ${email}. Validá el enlace antes de iniciar sesión.`);
+                    }
+                    return;
+                } else {
+                    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Entrar a mi cuenta';
+
+                    if (error) {
+                        const lower = (error.message || '').toLowerCase();
+                        if (lower.includes('email not confirmed')) {
+                            if (resendBtn) resendBtn.classList.remove('hidden');
+                            showAuthError('Tu correo todavía no está confirmado. Revisá tu casilla o reenviá la confirmación.', 'login-email-input');
+                        } else {
+                            showAuthError('Correo o contraseña incorrectos.', 'auth-password-input');
+                        }
+                        return;
+                    }
+
+                    const authedEmail = (data?.user?.email || email).toLowerCase();
+                    appState.userEmail = authedEmail;
+                    saveAppState();
+                    renderUserHeader();
+                    claimActiveTabLock();
+                    closeLoginModal();
+                    showToast(`Sesión iniciada como ${authedEmail}`, 'success');
+                    if (appState.view === 'subjects') renderSubjectsView();
+                    if (appState.view === 'viewer') renderViewerView();
+                    return;
+                }
+            }
+
+            // Respaldo local solo si Supabase no está inicializado
+            const users = loadDemoUsers();
+            if (authMode === 'register') {
+                const name = document.getElementById('auth-name-input').value.trim();
+                const confirmPw = document.getElementById('auth-password-confirm-input').value;
+                if (!name) { showAuthError('Completá tu nombre y apellido.', 'auth-name-input'); return; }
+                if (password !== confirmPw) { showAuthError('Las contraseñas no coinciden.', 'auth-password-confirm-input'); return; }
+                if (users[email]) { switchAuthTab('login'); showAuthError('Ese correo ya está registrado. Iniciá sesión.', 'login-email-input'); return; }
+                users[email] = { name, password, createdAt: Date.now() };
+                saveDemoUsers(users);
+                appState.userEmail = email;
+                saveAppState(); renderUserHeader(); claimActiveTabLock(); closeLoginModal();
+                showToast(`Cuenta creada y sesión iniciada como ${email}`, 'success');
+            } else {
+                const existing = users[email];
+                if (!existing) { switchAuthTab('register'); showAuthError('No existe una cuenta con ese correo. Registrate primero.', 'login-email-input'); return; }
+                if (existing.password !== password) { showAuthError('Contraseña incorrecta. Revisá e intentá de nuevo.', 'auth-password-input'); return; }
+                appState.userEmail = email;
+                saveAppState(); renderUserHeader(); claimActiveTabLock(); closeLoginModal();
+                showToast(`Sesión iniciada como ${email}`, 'success');
+            }
+            if (appState.view === 'subjects') renderSubjectsView();
+            if (appState.view === 'viewer') renderViewerView();
+        }
+
+        async function syncSupabaseSessionOnLoad() {
+            const sb = initSupabaseClient();
+            if (!sb) return;
+
+            sb.auth.onAuthStateChange((event, session) => {
+                if (event === 'PASSWORD_RECOVERY') {
+                    openForgotPasswordModal(true);
+                }
+                if (session && session.user && session.user.email) {
+                    appState.userEmail = session.user.email.toLowerCase();
+                    saveAppState();
+                    renderUserHeader();
+                } else if (event === 'SIGNED_OUT') {
+                    appState.userEmail = '';
+                    saveAppState();
+                    renderUserHeader();
+                }
+            });
+
+            const { data } = await sb.auth.getSession();
+            if (data && data.session && data.session.user && data.session.user.email) {
+                appState.userEmail = data.session.user.email.toLowerCase();
+                saveAppState();
+                renderUserHeader();
+            }
+            if (window.location.hash && window.location.hash.includes('type=recovery')) {
+                openForgotPasswordModal(true);
+            }
+        }
+
+        async function logoutStudent() {
+            const sb = initSupabaseClient();
+            if (sb) {
+                await sb.auth.signOut();
+            }
+            appState.userEmail = '';
+            saveAppState();
+            renderUserHeader();
+            const iframe = document.getElementById('game-sandbox-iframe');
+            if (iframe) { iframe.removeAttribute('src'); iframe.removeAttribute('srcdoc'); }
+            showToast('Sesión cerrada.', 'info');
+            navigateTo('careers');
+        }
+
+        function claimActiveTabLock() {
+            if (!appState.userEmail) return;
+            const key = 'nd_active_tab_' + appState.userEmail.toLowerCase();
+            const payload = { tabId: tabSessionId, ts: Date.now() };
+            localStorage.setItem(key, JSON.stringify(payload));
+            if (channel) channel.postMessage({ type: 'CLAIM', email: appState.userEmail.toLowerCase(), tabId: tabSessionId });
+            document.getElementById('duplicate-tab-overlay').classList.add('hidden');
+            document.getElementById('duplicate-tab-overlay').classList.remove('flex');
+        }
+
+        function takeOverSessionHere() {
+            claimActiveTabLock();
+            showToast('Sesión transferida a esta pestaña.', 'success');
+            if (appState.view === 'viewer') renderViewerView();
+        }
+
+        function initDuplicateTabGuard() {
+            if (channel) {
+                channel.onmessage = (event) => {
+                    const data = event.data || {};
+                    if (data.type === 'CLAIM' && appState.userEmail && data.email === appState.userEmail.toLowerCase() && data.tabId !== tabSessionId) {
+                        const iframe = document.getElementById('game-sandbox-iframe');
+                        if (iframe) { iframe.removeAttribute('src'); iframe.removeAttribute('srcdoc'); }
+                        const overlay = document.getElementById('duplicate-tab-overlay');
+                        overlay.classList.remove('hidden');
+                        overlay.classList.add('flex');
+                    }
+                };
+            }
+            setInterval(() => {
+                if (!appState.userEmail) return;
+                const key = 'nd_active_tab_' + appState.userEmail.toLowerCase();
+                const raw = localStorage.getItem(key);
+                if (!raw) return;
+                try {
+                    const data = JSON.parse(raw);
+                    if (data.tabId !== tabSessionId && (Date.now() - data.ts) < 12000) {
+                        const overlay = document.getElementById('duplicate-tab-overlay');
+                        overlay.classList.remove('hidden');
+                        overlay.classList.add('flex');
+                    }
+                } catch (e) {}
+            }, 4000);
+        }
+
+        function renderBrandBlocks() {
+            const text = 'NeuroDIversión';
+            const styles = [
+                { bg: 'bg-rose-500', fg: 'text-white', tilt: '-rotate-2' },
+                { bg: 'bg-amber-400', fg: 'text-slate-950', tilt: 'rotate-1' },
+                { bg: 'bg-emerald-500', fg: 'text-slate-950', tilt: '-rotate-1' },
+                { bg: 'bg-sky-500', fg: 'text-white', tilt: 'rotate-2' },
+                { bg: 'bg-violet-500', fg: 'text-white', tilt: '-rotate-2' },
+                { bg: 'bg-fuchsia-500', fg: 'text-white', tilt: '-rotate-6 ring-2 ring-white/60 scale-105' },
+                { bg: 'bg-cyan-400', fg: 'text-slate-950', tilt: 'rotate-6 ring-2 ring-white/60 scale-105' },
+                { bg: 'bg-orange-500', fg: 'text-white', tilt: '-rotate-1' },
+                { bg: 'bg-lime-400', fg: 'text-slate-950', tilt: 'rotate-2' },
+                { bg: 'bg-indigo-500', fg: 'text-white', tilt: '-rotate-2' },
+                { bg: 'bg-pink-500', fg: 'text-white', tilt: 'rotate-1' },
+                { bg: 'bg-teal-400', fg: 'text-slate-950', tilt: '-rotate-1' },
+                { bg: 'bg-yellow-400', fg: 'text-slate-950', tilt: 'rotate-2' },
+                { bg: 'bg-blue-500', fg: 'text-white', tilt: '-rotate-2' }
+            ];
+            const headerEl = document.getElementById('header-logo-blocks');
+            const heroEl = document.getElementById('hero-logo-blocks');
+            if (headerEl) headerEl.innerHTML = text.split('').map((ch, i) => `<span class="letter-tile ${styles[i%styles.length].bg} ${styles[i%styles.length].fg} ${styles[i%styles.length].tilt} w-5 h-6 sm:w-6 sm:h-7 text-xs sm:text-sm font-bold">${ch}</span>`).join('');
+            if (heroEl) heroEl.innerHTML = text.split('').map((ch, i) => `<span class="letter-tile ${styles[i%styles.length].bg} ${styles[i%styles.length].fg} ${styles[i%styles.length].tilt} w-7 h-9 sm:w-10 sm:h-12 text-lg sm:text-2xl font-bold">${ch}</span>`).join('');
+        }
+
+        function updateAuthorTexts() {
+            document.querySelectorAll('.author-name-text').forEach(el => { el.textContent = appState.authorName; });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-950 border-emerald-500 text-emerald-200',
+                warning: 'bg-amber-950 border-amber-500 text-amber-200',
+                error: 'bg-rose-950 border-rose-500 text-rose-200',
+                info: 'bg-slate-900 border-sky-500 text-sky-200'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+
+        function navigateTo(view, careerId = null, subjectId = null) {
+            appState.view = view;
+            if (careerId) appState.selectedCareerId = careerId;
+            if (subjectId) appState.selectedSubjectId = subjectId;
+
+            document.getElementById('view-careers').classList.add('hidden');
+            document.getElementById('view-subjects').classList.add('hidden');
+            document.getElementById('view-viewer').classList.add('hidden');
+            renderBreadcrumb();
+
+            if (view === 'careers') { document.getElementById('view-careers').classList.remove('hidden'); renderCareersView(); }
+            else if (view === 'subjects') { document.getElementById('view-subjects').classList.remove('hidden'); renderSubjectsView(); }
+            else if (view === 'viewer') { document.getElementById('view-viewer').classList.remove('hidden'); renderViewerView(); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderBreadcrumb() {
+            const nav = document.getElementById('breadcrumb-bar');
+            const career = appState.catalog.find(c => c.id === appState.selectedCareerId);
+            const subject = career ? career.subjects.find(s => s.id === appState.selectedSubjectId) : null;
+            let html = `<button type="button" onclick="navigateTo('careers')" class="hover:text-sky-400 font-semibold cursor-pointer">Inicio</button>`;
+            if (career && (appState.view === 'subjects' || appState.view === 'viewer')) {
+                html += `<span class="text-slate-600">/</span><button type="button" onclick="navigateTo('subjects', '${career.id}')" class="hover:text-sky-400 font-semibold cursor-pointer">${career.title}</button>`;
+            }
+            if (subject && appState.view === 'viewer') {
+                html += `<span class="text-slate-600">/</span><span class="text-emerald-400 font-semibold">${subject.title}</span>`;
+            }
+            nav.innerHTML = html;
+        }
+
+        function renderCareersView() {
+            const grid = document.getElementById('careers-grid');
+            grid.innerHTML = appState.catalog.map(career => {
+                const totalSubjects = career.subjects.length;
+                const totalGames = career.subjects.reduce((acc, s) => acc + s.games.length, 0);
+                return `
+                    <article class="bg-slate-900 border border-slate-800 hover:border-sky-500/60 rounded-2xl p-6 flex flex-col justify-between transition-all shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-bold">${career.badge}</span>
+                                <span class="text-xs text-slate-400 font-medium">${totalSubjects} ${totalSubjects === 1 ? 'carpeta' : 'carpetas'} • ${totalGames} ${totalGames === 1 ? 'juego' : 'juegos'}</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-white mb-2">${career.title}</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-6">${career.description}</p>
+                        </div>
+                        <button type="button" onclick="navigateTo('subjects', '${career.id}')" class="w-full py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm cursor-pointer">Abrir Carpetas</button>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderSubjectsView() {
+            const career = appState.catalog.find(c => c.id === appState.selectedCareerId);
+            if (!career) return navigateTo('careers');
+            document.getElementById('subject-view-title').textContent = career.title;
+            document.getElementById('subject-view-desc').textContent = career.description;
+
+            const unlockedIds = getCurrentUnlockedIds();
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = career.subjects.map(sub => {
+                const isUnlocked = unlockedIds.includes(sub.id);
+                return `
+                    <article class="bg-slate-900 border ${isUnlocked ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-6 flex flex-col justify-between shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                ${isUnlocked
+                                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">Desbloqueada</span>`
+                                    : `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-bold">Bloqueada</span>`
+                                }
+                                <span class="text-base font-extrabold text-white">$${formatPriceARS(sub.price)} <span class="text-xs font-normal text-slate-400">ARS</span></span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-white mb-2">${sub.title}</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-4">${sub.description}</p>
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-5 space-y-1.5">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Juegos (${sub.games.length}):</p>
+                                ${sub.games.length
+                                    ? sub.games.map(g => `<div class="flex items-center gap-2 text-xs text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span class="truncate">${g.title}</span></div>`).join('')
+                                    : `<p class="text-xs text-slate-500 italic">Sin juegos cargados aún.</p>`
+                                }
+                            </div>
+                        </div>
+                        ${isUnlocked
+                            ? `<button type="button" onclick="navigateTo('viewer', '${career.id}', '${sub.id}')" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer">Abrir Juegos HTML</button>`
+                            : `<button type="button" onclick="openCheckoutModal('${career.id}', '${sub.id}')" class="w-full py-3 px-4 rounded-xl bg-[#009EE3] hover:bg-[#0082bd] text-white font-extrabold text-sm cursor-pointer">Comprar Carpeta</button>`
+                        }
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderViewerView() {
+            const career = appState.catalog.find(c => c.id === appState.selectedCareerId);
+            const subject = career ? career.subjects.find(s => s.id === appState.selectedSubjectId) : null;
+            if (!career || !subject) return navigateTo('careers');
+
+            const iframe = document.getElementById('game-sandbox-iframe');
+            const unlockedIds = getCurrentUnlockedIds();
+
+            if (!appState.userEmail || !unlockedIds.includes(subject.id)) {
+                iframe.removeAttribute('src');
+                iframe.removeAttribute('srcdoc');
+                showToast('Iniciá sesión y desbloqueá esta carpeta para jugar.', 'warning');
+                return navigateTo('subjects', career.id);
+            }
+
+            claimActiveTabLock();
+            const nowTime = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+            const licenseId = 'LIC-' + Math.abs(simpleHash(appState.userEmail + subject.id)).toString(16).toUpperCase().slice(0, 6);
+
+            document.getElementById('viewer-subject-title').textContent = subject.title;
+            document.getElementById('viewer-license-badge').textContent = `Licencia: ${licenseId} • ${tabSessionId}`;
+            document.getElementById('btn-back-subjects').onclick = () => {
+                iframe.removeAttribute('src'); iframe.removeAttribute('srcdoc');
+                navigateTo('subjects', career.id);
+            };
+
+            document.querySelectorAll('.wm-label').forEach((el, i) => {
+                el.textContent = i % 2 === 0
+                    ? `${appState.userEmail} • ${licenseId} • ${nowTime}`
+                    : `NEURODIVERSION • ${tabSessionId} • ${appState.authorName.toUpperCase()}`;
+            });
+
+            const listContainer = document.getElementById('games-list-container');
+            if (!subject.games.length) {
+                listContainer.innerHTML = `<p class="text-xs text-slate-400 p-2">Carpeta vacía. Agregá un juego desde el Panel Creador.</p>`;
+                document.getElementById('active-game-title').textContent = 'Sin juego cargado';
+                iframe.removeAttribute('src');
+                iframe.srcdoc = '<body style="background:#020617;color:#94a3b8;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">Carpeta vacía</body>';
+                return;
+            }
+
+            if (!appState.selectedGameId || !subject.games.some(g => g.id === appState.selectedGameId)) {
+                appState.selectedGameId = subject.games[0].id;
+            }
+
+            listContainer.innerHTML = subject.games.map(game => {
+                const active = game.id === appState.selectedGameId;
+                return `
+                    <button type="button" onclick="selectGameToRun('${game.id}')" class="w-full text-left p-3.5 rounded-xl border cursor-pointer ${active ? 'bg-sky-500/15 border-sky-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-xs sm:text-sm">${game.title}</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">.HTML</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 font-mono truncate">${game.url || game.fileName || 'juego.html'}</p>
+                    </button>
+                `;
+            }).join('');
+
+            const activeGame = subject.games.find(g => g.id === appState.selectedGameId) || subject.games[0];
+            document.getElementById('active-game-title').textContent = activeGame.title;
+
+            if (activeGame.url) { iframe.removeAttribute('srcdoc'); iframe.src = activeGame.url; }
+            else if (activeGame.html) { iframe.removeAttribute('src'); iframe.srcdoc = activeGame.html; }
+        }
+
+        function selectGameToRun(gameId) { appState.selectedGameId = gameId; renderViewerView(); }
+
+        function simpleHash(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+            return h;
+        }
+
+        function openCheckoutModal(careerId, subjectId) {
+            if (!appState.userEmail) {
+                showToast('Primero iniciá sesión con tu correo para vincular la carpeta.', 'warning');
+                openLoginModal();
+                return;
+            }
+            const career = appState.catalog.find(c => c.id === careerId);
+            const subject = career ? career.subjects.find(s => s.id === subjectId) : null;
+            if (!subject) return;
+
+            appState.checkoutSubject = { careerId, subject };
+            document.getElementById('terms-subject-name').textContent = subject.title;
+            document.getElementById('terms-subject-price').textContent = '$' + formatPriceARS(subject.price) + ' ARS';
+            document.getElementById('accept-terms-checkbox').checked = false;
+            document.getElementById('unlock-code-input').value = '';
+            toggleProceedToMP();
+
+            document.getElementById('checkout-step-terms').classList.remove('hidden');
+            document.getElementById('checkout-step-mp').classList.add('hidden');
+            document.getElementById('checkout-modal-header').textContent = 'Contrato de Licencia y Condiciones';
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        function toggleProceedToMP() {
+            const checked = document.getElementById('accept-terms-checkbox').checked;
+            const btn = document.getElementById('btn-proceed-mp');
+            btn.disabled = !checked;
+            btn.classList.toggle('opacity-40', !checked);
+            btn.classList.toggle('cursor-not-allowed', !checked);
+            btn.classList.toggle('hover:bg-sky-400', checked);
+            btn.classList.toggle('cursor-pointer', checked);
+        }
+
+        function goToMercadoPagoStep() {
+            if (!document.getElementById('accept-terms-checkbox').checked || !appState.checkoutSubject) return;
+            const { subject } = appState.checkoutSubject;
+            document.getElementById('mp-amount-badge').textContent = '$' + formatPriceARS(subject.price) + ' ARS';
+            document.getElementById('mp-concept-text').textContent = subject.title;
+            document.getElementById('mp-alias-text').textContent = appState.mpAlias;
+            document.getElementById('mp-pay-url').href = subject.mpLink || '#';
+
+            document.getElementById('checkout-step-terms').classList.add('hidden');
+            document.getElementById('checkout-step-mp').classList.remove('hidden');
+            document.getElementById('checkout-modal-header').textContent = 'Pago Seguro con Mercado Pago';
+        }
+
+        function backToTermsStep() {
+            document.getElementById('checkout-step-mp').classList.add('hidden');
+            document.getElementById('checkout-step-terms').classList.remove('hidden');
+            document.getElementById('checkout-modal-header').textContent = 'Contrato de Licencia y Condiciones';
+        }
+
+        async function redeemLicenseInSupabase(code, subjectId, email) {
+            if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY === 'TU_PUBLISHABLE_KEY_AQUI') {
+                return { ok: false, fallback: true, reason: 'Falta configurar SUPABASE_PUBLISHABLE_KEY en index.html.' };
+            }
+
+            try {
+                const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/redeem_license_code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+                    },
+                    body: JSON.stringify({
+                        p_code: code,
+                        p_subject_id: subjectId,
+                        p_email: email
+                    })
+                });
+
+                if (!resp.ok) {
+                    const errText = await resp.text();
+                    return { ok: false, fallback: false, reason: `Error de Supabase (${resp.status}): ${errText || 'no se pudo validar'}` };
+                }
+
+                const result = await resp.json();
+                return { ok: result === true, fallback: false, reason: 'Código inválido, de otra carpeta o ya utilizado.' };
+            } catch (err) {
+                return { ok: false, fallback: true, reason: 'Sin conexión con Supabase.' };
+            }
+        }
+
+        async function verifyUnlockCode() {
+            if (!appState.checkoutSubject || !appState.userEmail) return;
+            const { careerId, subject } = appState.checkoutSubject;
+            const entered = document.getElementById('unlock-code-input').value.trim().toUpperCase();
+            const btn = document.getElementById('btn-verify-code');
+
+            if (!entered) {
+                showToast('Ingresá un código de desbloqueo.', 'warning');
+                return;
+            }
+
+            if (btn) { btn.disabled = true; btn.textContent = 'Validando...'; }
+
+            const supaResult = await redeemLicenseInSupabase(entered, subject.id, appState.userEmail.toLowerCase());
+            let valid = supaResult.ok;
+
+            if (!valid && supaResult.fallback) {
+                const customForSubject = (appState.customCodes[subject.id] || '').toUpperCase();
+                valid = entered === DEMO_UNLOCK_CODE || (customForSubject && entered === customForSubject);
+            }
+
+            if (btn) { btn.disabled = false; btn.textContent = 'Activar'; }
+
+            if (!valid) {
+                showToast(supaResult.reason || 'Código incorrecto o ya utilizado.', 'warning');
+                return;
+            }
+
+            const emailKey = appState.userEmail.toLowerCase();
+            if (!appState.unlockedByUser[emailKey]) appState.unlockedByUser[emailKey] = [];
+            if (!appState.unlockedByUser[emailKey].includes(subject.id)) {
+                appState.unlockedByUser[emailKey].push(subject.id);
+                saveAppState();
+            }
+            closeCheckoutModal();
+            showToast(`¡Carpeta "${subject.title}" desbloqueada para ${appState.userEmail}!`, 'success');
+            navigateTo('viewer', careerId, subject.id);
+        }
+
+        function openCreatorModal() {
+            document.getElementById('input-author-name').value = appState.authorName;
+            document.getElementById('input-mp-alias').value = appState.mpAlias;
+            document.getElementById('select-new-career').innerHTML = appState.catalog.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+            const modal = document.getElementById('creator-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+
+        function closeCreatorModal() {
+            const modal = document.getElementById('creator-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        function saveCreatorSettings() {
+            const newAuthor = document.getElementById('input-author-name').value.trim();
+            const newAlias = document.getElementById('input-mp-alias').value.trim();
+            if (newAuthor) appState.authorName = newAuthor;
+            if (newAlias) appState.mpAlias = newAlias;
+            saveAppState(); updateAuthorTexts();
+            showToast('Datos guardados.', 'success');
+        }
+
+        function createNewFolderWithGame() {
+            const careerId = document.getElementById('select-new-career').value;
+            const price = Number(document.getElementById('input-new-price').value) || 39000;
+            const customCode = document.getElementById('input-new-code').value.trim().toUpperCase();
+            const subjectTitle = document.getElementById('input-new-subject').value.trim();
+            const gameTitle = document.getElementById('input-new-game-title').value.trim();
+            const mpLink = document.getElementById('input-new-mp-link').value.trim() || 'https://mpago.la/2UcTb5C';
+            const customInput = document.getElementById('input-new-game-html').value.trim();
+
+            if (!subjectTitle) { showToast('Completá el nombre de la carpeta.', 'warning'); return; }
+            const career = appState.catalog.find(c => c.id === careerId);
+            if (!career) return;
+
+            const subId = 'sub-' + Date.now();
+            if (customCode) appState.customCodes[subId] = customCode;
+
+            const safeFile = (gameTitle || subjectTitle).toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20) + '.html';
+            const isUrl = customInput.startsWith('juegos/') || customInput.startsWith('./juegos/') || customInput.startsWith('http');
+            const gameObj = customInput
+                ? (isUrl ? { id: 'game-' + Date.now(), title: gameTitle || subjectTitle, fileName: safeFile, url: customInput }
+                         : { id: 'game-' + Date.now(), title: gameTitle || subjectTitle, fileName: safeFile, html: customInput })
+                : null;
+
+            career.subjects.push({ id: subId, title: subjectTitle, description: 'Carpeta publicada desde el Panel del Creador.', price, mpLink, games: gameObj ? [gameObj] : [] });
+            saveAppState();
+            document.getElementById('input-new-subject').value = '';
+            document.getElementById('input-new-game-title').value = '';
+            document.getElementById('input-new-game-html').value = '';
+            document.getElementById('input-new-code').value = '';
+            document.getElementById('input-new-mp-link').value = '';
+            closeCreatorModal();
+            showToast(`Carpeta "${subjectTitle}" creada.`, 'success');
+            navigateTo('subjects', careerId);
+        }
+
+        function resetAllPurchases() {
+            if (!appState.userEmail) { showToast('Iniciá sesión primero.', 'warning'); return; }
+            delete appState.unlockedByUser[appState.userEmail.toLowerCase()];
+            saveAppState();
+            closeCreatorModal();
+            showToast('Compras reiniciadas para este usuario.', 'info');
+            navigateTo('careers');
+        }
+
+        function initProtections() {
+            const stage = document.getElementById('protected-stage');
+            if (stage) {
+                stage.addEventListener('contextmenu', e => { e.preventDefault(); showToast('Clic derecho deshabilitado en el visor protegido.', 'warning'); });
+            }
+            document.addEventListener('keydown', e => {
+                if (appState.view !== 'viewer') return;
+                const key = e.key.toLowerCase();
+                if (e.key === 'F12' || (e.ctrlKey && ['c', 'u', 's', 'p'].includes(key)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
+                    e.preventDefault();
+                    showToast('Atajo bloqueado por protección de propiedad intelectual.', 'warning');
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            renderBrandBlocks();
+            updateAuthorTexts();
+            renderUserHeader();
+            syncSupabaseSessionOnLoad();
+            initDuplicateTabGuard();
+            initProtections();
+            navigateTo('careers');
+        });
+    </script>
+</body>
+</html>
