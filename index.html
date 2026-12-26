@@ -1303,6 +1303,25 @@ async function verificarPorteroJuego(subjectId) {
     return false;
   }
 }
+        async function obtenerAccesoPorteroJuego(subjectId) {
+  const claveSesion = Object.keys(localStorage).find((k) => k.includes("auth-token"));
+  const sesion = claveSesion ? JSON.parse(localStorage.getItem(claveSesion)) : null;
+  const token = sesion?.access_token;
+
+  if (!token) return { ok: false, launchUrl: null };
+
+  try {
+    const res = await fetch(
+      `https://portero-juego.emybersuitvive.workers.dev/?subject=${encodeURIComponent(subjectId)}`,
+      { headers: { Authorization: "Bearer " + token } }
+    );
+    if (!res.ok) return { ok: false, launchUrl: null };
+    const data = await res.json();
+    return { ok: Boolean(data?.ok), launchUrl: data?.launchUrl || null };
+  } catch {
+    return { ok: false, launchUrl: null };
+  }
+}
         function simpleHash(str) {
             let h = 0;
             for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
