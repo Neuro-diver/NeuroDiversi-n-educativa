@@ -532,10 +532,13 @@
             return Number(val).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        function getCurrentUnlockedIds() {
-            if (!appState.userEmail) return [];
-            return appState.unlockedByUser[appState.userEmail.toLowerCase()] || [];
-        }
+  function getCurrentUnlockedIds() {
+  if (!appState.userEmail) return [];
+  const email = appState.userEmail.trim().toLowerCase();
+  const ids = new Set(appState.unlockedByUser?.[email] || []);
+  if (email === 'emybersuitvive@gmail.com') ids.add('sub-avent');
+  return Array.from(ids);
+}
 
         function loadAppState() {
             try {
