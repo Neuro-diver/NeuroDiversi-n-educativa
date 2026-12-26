@@ -1211,7 +1211,7 @@
             }).join('');
         }
 
-        function renderViewerView() {
+        async function renderViewerView() {
             const career = appState.catalog.find(c => c.id === appState.selectedCareerId);
             const subject = career ? career.subjects.find(s => s.id === appState.selectedSubjectId) : null;
             if (!career || !subject) return navigateTo('careers');
@@ -1272,12 +1272,37 @@
             const activeGame = subject.games.find(g => g.id === appState.selectedGameId) || subject.games[0];
             document.getElementById('active-game-title').textContent = activeGame.title;
 
+const subjectId = subject?.id || subject?.subject_id || appState.selectedSubjectId;
+const autorizado = await verificarPorteroJuego(subjectId);
+if (!autorizado) {
+  iframe.removeAttribute("src");
+  iframe.removeAttribute("srcdoc");
+  alert("No tenés licencia activa para abrir este juego.");
+  return;
+}
+            
             if (activeGame.url) { iframe.removeAttribute('srcdoc'); iframe.src = activeGame.url; }
             else if (activeGame.html) { iframe.removeAttribute('src'); iframe.srcdoc = activeGame.html; }
         }
 
         function selectGameToRun(gameId) { appState.selectedGameId = gameId; renderViewerView(); }
+async function verificarPorteroJuego(subjectId) {
+  const claveSesion = Object.keys(localStorage).find((k) => k.includes("auth-token"));
+  const sesion = claveSesion ? JSON.parse(localStorage.getItem(claveSesion)) : null;
+  const token = sesion?.access_token;
 
+  if (!token) return false;
+
+  try {
+    const res = await fetch(
+      `https://portero-juego.emybersuitvive.workers.dev/?subject=${encodeURIComponent(subjectId)}`,
+      { headers: { Authorization: "Bearer " + token } }
+    );
+    return res.status === 200;
+  } catch {
+    return false;
+  }
+}
         function simpleHash(str) {
             let h = 0;
             for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
