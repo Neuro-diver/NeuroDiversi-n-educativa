@@ -599,6 +599,11 @@
                 pill.classList.remove('flex');
                 loginBtn.classList.remove('hidden');
             }
+            const creatorBtn = document.getElementById('btn-creator-panel');
+    if (creatorBtn) {
+      const esCreador = (appState.userEmail || '').trim().toLowerCase() === 'emybersuitvive@gmail.com';
+      creatorBtn.style.display = esCreador ? '' : 'none';
+    }
         }
 
         let authMode = 'login';
